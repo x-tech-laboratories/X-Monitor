@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@x-tech-laboratories/x-app/web/react/test_stubs";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { calls, type OverviewView, type TreeNode } from "../../src/web/api.ts";
@@ -94,6 +94,26 @@ describe("the monitor tree", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
     expect(screen.getByText("Host A")).toBeTruthy();
     expect(saved).toHaveBeenCalledWith({ expanded: ["a", "compute"] });
+  });
+
+  it("folds every place open under one Monitors row, as a page's items do, with no other row at the top", () => {
+    render(<MonitorTree nodes={NODES} settings={{ drawer_width: 248, expanded: [], accordion: false }} monitor_id={null} on_settings={vi.fn()} />);
+    const tree = screen.getByRole("tree", { name: "Monitors" });
+    const top = [...tree.children].map((row) => row.getAttribute("data-id"));
+    expect(top).toEqual(["monitors"]);
+    expect(within(tree.querySelector('[data-id="monitors"]')!).getByRole("group", { name: "Fold the tree" })).toBeTruthy();
+    expect(screen.getByText("A")).toBeTruthy();
+  });
+
+  it("works its tools without folding the Monitors row, and folds that row from its toggle", () => {
+    render(<MonitorTree nodes={NODES} settings={{ drawer_width: 248, expanded: [], accordion: false }} monitor_id={null} on_settings={vi.fn()} />);
+    const section = screen.getByRole("tree", { name: "Monitors" }).querySelector('[data-id="monitors"]')!;
+    fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
+    expect(section.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(section.querySelector("button.tree-toggle")!);
+    expect(section.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+    expect(section.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("joins its fold tools into one group of icon buttons, accordion mode pressed while on", () => {

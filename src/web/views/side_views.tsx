@@ -5,13 +5,12 @@ import { Badge, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
 import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls";
 import { Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { PageHeading, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
-import { open_context_menu } from "@x-tech-laboratories/x-app/web/react/menus";
 import { PluginSettings, type PluginHost } from "@x-tech-laboratories/x-app/web/react/plugins";
 import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 import { DataTable } from "@x-tech-laboratories/x-app/web/react/table";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 import { link } from "@x-tech-laboratories/x-app/web/router";
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 
 import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 
@@ -227,18 +226,6 @@ export async function reload_config(): Promise<void> {
     // A failed reload names why in its summary, which stays until it is read.
     toast(error instanceof Error ? error.message : String(error), { tone: "bad", sticky: true });
   }
-}
-
-// The header button whose menu holds X-Monitor's own runtime controls.
-export function SystemMenu() {
-  const open = (event: MouseEvent<HTMLButtonElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    open_context_menu({ clientX: box.left, clientY: box.bottom, preventDefault: () => undefined }, [
-      { label: "Reload config", run: () => void reload_config() },
-      { label: "Log levels", run: open_log_levels },
-    ]);
-  };
-  return <button type="button" aria-haspopup="menu" onClick={open}>System</button>;
 }
 
 // ── Settings ─────────────────────────────────────────────────────────────────
