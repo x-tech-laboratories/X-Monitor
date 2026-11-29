@@ -3,7 +3,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { per_key, setting_secret } from "@x-tech-laboratories/x-libs/server/notify/settings";
+import { per_key, setting_secret } from "@x-tech-laboratories/x-app/server/notify/settings";
 
 import { parse_duration } from "../../monitors/base/plugin_helpers.ts";
 import { worst_status } from "../../shared/status.ts";

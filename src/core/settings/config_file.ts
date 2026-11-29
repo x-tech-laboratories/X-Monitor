@@ -7,13 +7,13 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { parse as parse_yaml } from "yaml";
 
-import { python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { create_logger_for } from "../logging.ts";
 import { close_matches, python_float, python_int, python_type_name } from "../python.ts";
 import { default_buffer_sizes, type BufferSizes } from "../state/store.ts";
 import type {
-  AgentSettings, AuthSettings, DatabaseSettings, ExporterSettings, NotificationSettings, PluginConfig, SSHConfig, ThemeSettings, XMonitorConfig,
+  AgentSettings, DatabaseSettings, ExporterSettings, NotificationSettings, PluginConfig, SSHConfig, ThemeSettings, XMonitorConfig,
 } from "./config_schema.ts";
 
 const log = create_logger_for("x_monitor.core.settings.config_file");
@@ -21,39 +21,57 @@ const log = create_logger_for("x_monitor.core.settings.config_file");
 // ── Structure warnings ───────────────────────────────────────────────────────
 
 // The shape each top-level section must have, so a section written as the wrong kind of YAML is named at startup.
-const section_shapes: Record<string, "list" | "dict"> = {
+const section_shapes: Record<string, "list" | "dict" | "text" | "number"> = {
   agents: "list",
   plugins: "list",
   notifications: "dict",
   control: "list",
-  database: "dict",
-  theme: "dict",
   exporters: "dict",
   logging: "dict",
   memory: "dict",
   ssh_defaults: "dict",
-  auth: "dict",
   plugin_paths: "list",
+  // The base app's own keys, which X-Monitor reads too where it needs them.
+  database: "text",
+  backups_folder: "text",
+  plugins_folder: "text",
+  sync_address: "text",
+  session_seconds: "number",
+  remembered_seconds: "number",
+  theme: "dict",
+  tokens: "list",
+  write_batch_seconds: "number",
+};
+
+// Sections an older config.yaml had, which `x-monitor config migrate` moves into the current form.
+const moved_sections: Record<string, string> = {
+  auth: "its tokens are now the top-level tokens list and its session lengths session_seconds and remembered_seconds",
 };
 
 export function is_mapping(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Date);
 }
 
-function has_shape(value: unknown, shape: "list" | "dict"): boolean {
+function has_shape(value: unknown, shape: "list" | "dict" | "text" | "number"): boolean {
+  if (shape === "text") return typeof value === "string";
+  if (shape === "number") return typeof value === "number";
   return shape === "list" ? Array.isArray(value) : is_mapping(value);
 }
+
+const shape_words = { list: "a list", dict: "a mapping", text: "a string", number: "a number" };
 
 // Logs one actionable warning per structural mistake; nothing here rejects a file or changes what loads.
 function warn_on_structure(data: Record<string, unknown>, path: string): void {
   for (const [key, value] of Object.entries(data)) {
     const expected = section_shapes[key];
-    if (expected === undefined) {
+    if (moved_sections[key]) {
+      log.warn(`${path}: section '${key}' is no longer read: ${moved_sections[key]}; run \`x-monitor config migrate\` on the old file`);
+    } else if (expected === undefined) {
       const near = close_matches(key, Object.keys(section_shapes), 1);
       const hint = near.length > 0 ? ` — did you mean '${near[0]}'?` : "";
       log.warn(`${path}: unknown top-level section '${key}', ignored${hint}`);
     } else if (!has_shape(value, expected)) {
-      const wanted = expected === "list" ? "a list" : "a mapping";
+      const wanted = shape_words[expected];
       log.warn(`${path}: section '${key}' should be ${wanted}, got ${python_type_name(value)} — it will be ignored or fail when read`);
     }
   }
@@ -141,16 +159,18 @@ export class ConfigFileManager {
 
   // ── Database ───────────────────────────────────────────────────────────
 
+  // The database is a path, as the base app's config names it.
   get database_settings(): DatabaseSettings {
-    return get(this.data, "database", { path: "x-monitor.db" });
+    const path = this.data.database;
+    return { path: typeof path === "string" && path ? path : "x-monitor.db" };
   }
 
   get write_batch_seconds(): number {
-    const value = get<unknown>(this.database_settings ?? {}, "write_batch_seconds", ConfigFileManager.DEFAULT_WRITE_BATCH_SECONDS);
+    const value = get<unknown>(this.data, "write_batch_seconds", ConfigFileManager.DEFAULT_WRITE_BATCH_SECONDS);
     try {
       return python_float(value);
     } catch {
-      log.warn(`Invalid database.write_batch_seconds=${python_repr(value)}; falling back to ${python_float_text(ConfigFileManager.DEFAULT_WRITE_BATCH_SECONDS)}`);
+      log.warn(`Invalid write_batch_seconds=${python_repr(value)}; falling back to ${python_float_text(ConfigFileManager.DEFAULT_WRITE_BATCH_SECONDS)}`);
       return ConfigFileManager.DEFAULT_WRITE_BATCH_SECONDS;
     }
   }
@@ -190,10 +210,6 @@ export class ConfigFileManager {
 
   get controllers(): Record<string, unknown>[] {
     return get(this.data, "control", []);
-  }
-
-  get auth_settings(): AuthSettings {
-    return get(this.data, "auth", {});
   }
 
   // ── Logging ────────────────────────────────────────────────────────────

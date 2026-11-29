@@ -8,7 +8,7 @@
 // ran. Both modes record whether the unit starts on boot, which drives the Start on Boot toggle; continuous mode also
 // has a Running toggle that starts and stops the unit.
 
-import { int_or_null, partition, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { int_or_null, partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command, type LogEntry, type LogLineEntry } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

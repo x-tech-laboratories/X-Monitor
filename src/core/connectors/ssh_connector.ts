@@ -11,6 +11,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 
+import { ssh_host_options } from "@x-tech-laboratories/x-app/agent/ssh_config";
 import type { AgentAuthMethod, ClientChannel, ConnectConfig, PublicKeyAuthMethod } from "ssh2";
 
 import type { PluginConfig } from "../../monitors/base/plugin_helpers.ts";
@@ -336,9 +337,20 @@ export function resolve_host(config: PluginConfig): string {
   return String(ssh_config.host ?? config.target_host ?? "localhost");
 }
 
+// The user's OpenSSH client config, or null when there is none to read.
+export function read_client_config(path = join(homedir(), ".ssh", "config")): string | null {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
 // One lazily opened, reused connection to one target, dialled on first use and dialled again if it drops.
 export class SSHConnection {
   readonly host: string;
+  // Where it dials, such as the HostName ~/.ssh/config gives an alias; the host itself otherwise.
+  readonly address: string;
   readonly username: string | null;
   readonly key_path: string | null;
   readonly port: number;
@@ -347,18 +359,23 @@ export class SSHConnection {
   readonly channel_semaphore = new Semaphore(MAX_CONCURRENT_PER_HOST);
   dialer: SshDialer;
 
-  static from_config(config: PluginConfig, dialer: SshDialer = ssh2_dialer): SSHConnection {
+  // A monitor's ssh_config first, then what the user's ~/.ssh/config says of the host, as ssh itself reads it.
+  static from_config(config: PluginConfig, dialer: SshDialer = ssh2_dialer, client_config: string | null = read_client_config()): SSHConnection {
     const ssh_config = (config.ssh_config ?? {}) as Record<string, unknown>;
-    return new SSHConnection(resolve_host(config), {
-      username: (ssh_config.username as string | undefined) ?? null,
-      key_path: (ssh_config.key_path as string | undefined) ?? null,
-      port: (ssh_config.port as number | undefined) ?? null,
+    const host = resolve_host(config);
+    const known = client_config === null ? null : ssh_host_options(client_config, host, { home: homedir(), local_user: userInfo().username });
+    return new SSHConnection(host, {
+      address: known?.host_name ?? null,
+      username: (ssh_config.username as string | undefined) ?? known?.user ?? null,
+      key_path: (ssh_config.key_path as string | undefined) ?? known?.identity_files.find((file) => existsSync(file)) ?? null,
+      port: (ssh_config.port as number | undefined) ?? known?.port ?? null,
       dialer,
     });
   }
 
-  constructor(host: string, options: { username?: string | null; key_path?: string | null; port?: number | null; dialer?: SshDialer } = {}) {
+  constructor(host: string, options: { address?: string | null; username?: string | null; key_path?: string | null; port?: number | null; dialer?: SshDialer } = {}) {
     this.host = host;
+    this.address = options.address ?? host;
     this.username = options.username ?? null;
     this.key_path = options.key_path ?? null;
     this.port = options.port ?? 22;
@@ -375,7 +392,7 @@ export class SSHConnection {
     if (this.connecting !== null) return this.connecting;
     const alias = this.host_key_alias();
     this.connecting = this.dialer({
-      host: this.host,
+      host: this.address,
       port: this.port,
       username: this.username || userInfo().username,
       key_path: this.key_path,

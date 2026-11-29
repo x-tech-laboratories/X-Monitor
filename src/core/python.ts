@@ -2,7 +2,7 @@
 // value, type names in warnings, difflib's close matches for a mistyped section, and Python's == on JSON values.
 // repr() and json.dumps() come from X-Libs' python_text.
 
-import { python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 // ── Conversions ──────────────────────────────────────────────────────────────
 

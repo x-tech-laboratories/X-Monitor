@@ -1,13 +1,13 @@
 // The dialogs a monitor's page opens: a spec's read, edit and form dialogs, filled from the row they open on, and a
 // job's live log, which keeps its job polled every few seconds while it is open.
 
-import { Dialog, open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { FollowingOutput } from "@x-tech-laboratories/x-libs/web/react/following";
-import { use_watch } from "@x-tech-laboratories/x-libs/web/react/watch";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { FollowingOutput } from "@x-tech-laboratories/x-app/web/react/following";
+import { use_watch } from "@x-tech-laboratories/x-app/web/react/watch";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import type { TableRow } from "@x-tech-laboratories/x-libs/web/tables";
+import type { TableRow } from "@x-tech-laboratories/x-app/web/tables";
 
 import type { DialogFieldView, DialogView } from "../../shared/page_view.ts";
 import { form_values, row_params, substitute } from "../../shared/page_view.ts";

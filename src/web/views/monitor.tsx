@@ -1,11 +1,11 @@
 // One monitor's page: its name and what it watches, its schedule, the Poll Now button, its action buttons in their
 // current states with the less used ones under More, Cancel while a job runs, the Notifications toggle, and its body.
 
-import { open_context_menu } from "@x-tech-laboratories/x-libs/web/react/menus";
-import { PageHeading } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { ApiError } from "@x-tech-laboratories/x-libs/web/api";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { open_context_menu } from "@x-tech-laboratories/x-app/web/react/menus";
+import { PageHeading } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { ApiError } from "@x-tech-laboratories/x-app/web/api";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 import { useEffect, useState, type MouseEvent } from "react";
 
 import type { HeaderActionView, MonitorPageView } from "../../shared/page_view.ts";

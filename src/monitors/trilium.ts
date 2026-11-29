@@ -4,7 +4,7 @@
 // status: older than stale_warning, or missing from the response, is warning; an unreachable API, a non-200 reply, or a
 // malformed payload (usually a bad token) measured nothing, so it is unavailable.
 
-import { python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { CollectResult, http_request, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import { fixed, register_formatter } from "../shared/ui_registry.ts";

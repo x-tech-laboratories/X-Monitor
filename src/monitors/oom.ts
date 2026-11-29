@@ -1,7 +1,7 @@
 // Kernel OOM kills, counted from /proc/vmstat and followed in the journal. A new kill is failed (warning when
 // is_warning); an unreadable /proc/vmstat or a kernel without the counter is unavailable.
 
-import { int_or_null, parse_int, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { int_or_null, parse_int, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import type { StreamSpec } from "../shared/agent_protocol.ts";

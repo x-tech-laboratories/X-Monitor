@@ -1,7 +1,7 @@
 // Disk read/write throughput, sampled from /proc/diskstats. It has no thresholds; a sample that could not be read, or a
 // device that is not in it, is unavailable.
 
-import { format_fixed, parse_int, partition, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { format_fixed, parse_int, partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

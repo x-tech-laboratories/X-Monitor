@@ -7,7 +7,7 @@
 
 import { BlockList, isIP } from "node:net";
 
-import { fnmatch, parse_int, partition, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { fnmatch, parse_int, partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command, type LogEntry } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

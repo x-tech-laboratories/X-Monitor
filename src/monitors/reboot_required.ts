@@ -3,7 +3,7 @@
 // initrd, modules and systemd, and on any other host a running kernel whose module directory is gone. A reboot any
 // check asks for is reboot_status (warning by default); a host where no check applies is unavailable.
 
-import { partition, split_lines } from "@x-tech-laboratories/x-libs/python_text";
+import { partition, split_lines } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

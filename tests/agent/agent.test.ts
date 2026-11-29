@@ -2,8 +2,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { generate_agent_key } from "@x-tech-laboratories/x-libs/agent/keys";
-import { follow_lines, LineServer } from "@x-tech-laboratories/x-libs/agent/local_socket";
+import { generate_agent_key } from "@x-tech-laboratories/x-app/agent/keys";
+import { follow_lines, LineServer } from "@x-tech-laboratories/x-app/agent/local_socket";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { agent_runner, CAPABILITIES, ICON_FILE, idle_inhibitor, NOTIFY_ONLY_REFUSAL, XMonitorAgent } from "../../src/agent/agent.ts";

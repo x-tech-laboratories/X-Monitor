@@ -1,19 +1,26 @@
 // Every call the page makes and scripts may make, described once: what it does and a JSON Schema per argument. The
-// server serves them by name at /api/call/<method>, as MCP tools at /api/mcp and in /api/openapi.json. Calls that only
-// read are named list_, get_ or search_ and are marked read-only.
+// server answers them as the base app's host table "monitor", at /api/monitor/<method>, as MCP tools at /api/mcp and
+// in /api/openapi.json. Calls that only read are named list_, get_ or search_ and are marked read-only. The page reads
+// this file too, so it imports nothing from the server.
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import type { ApiSpec } from "@x-tech-laboratories/x-libs/api_spec";
-
-import type { Methods } from "./methods.ts";
+import type { ApiSpec } from "@x-tech-laboratories/x-app/api_spec";
 
 // ── Spec ─────────────────────────────────────────────────────────────────────
 
-// The calls served by name; push keeps to its own routes, since it signs in with a monitor's own token.
-export type PublicMethods = Omit<Methods, "push">;
+// The calls served by name, as the page and the server both name them; push keeps to its own routes, since it signs
+// in with a monitor's own token.
+export const monitor_calls = [
+  "get_health", "get_summary", "list_monitors", "get_monitor", "list_metrics", "list_events", "poll_monitor", "run_header_action", "run_action",
+  "run_toggle", "cancel_job", "start_job", "get_job_log", "watch_job", "renew_job_watch", "end_job_watch", "get_notifications",
+  "send_test_notification", "set_muted", "list_log_levels", "set_log_level", "reload_config", "set_ui_setting", "get_sidebar", "set_child_open",
+  "get_overview", "list_schedules", "list_journal_monitors", "search_logs", "get_monitor_page",
+] as const;
+export type MonitorCall = (typeof monitor_calls)[number];
+export type PublicMethods = Record<MonitorCall, (...args: never[]) => unknown>;
 
-const monitor_id = { name: "monitor_id", schema: { type: "string", description: "A monitor's id, as /api/monitors lists it." } };
+const monitor_id = { name: "monitor_id", schema: { type: "string", description: "A monitor's id, as list_monitors lists it." } };
 const job_id = { name: "job_id", schema: { type: "integer", description: "A job's id, from the monitor's page." } };
 
 export const api: ApiSpec<PublicMethods> = {
@@ -64,7 +71,7 @@ export const api: ApiSpec<PublicMethods> = {
       { name: "level", schema: { type: ["string", "null"], enum: ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", null] } },
     ],
   },
-  reload_config: { description: "Reads config.yaml again and applies it in place, saying what changed.", params: [] },
+  reload_config: { description: "Reads the config file again and applies it in place, saying what changed.", params: [] },
   set_ui_setting: {
     description: "Keeps one of the page's view settings: drawer_width, tree_expanded, tree_accordion or group_expanded_<monitor id>.",
     params: [{ name: "key", schema: { type: "string" } }, { name: "value", schema: { type: "string" } }],
@@ -88,10 +95,15 @@ export const api: ApiSpec<PublicMethods> = {
   get_monitor_page: { description: "Shows everything a monitor's page draws: its header, its actions and their states, its notification state, its dialogs and its widgets with their readings.", params: [monitor_id] },
 };
 
-// The calls that read only, by the standard's naming.
-export function is_read_only(method: string): boolean {
-  return /^(list_|get_|search_|lookup_|export_)/.test(method);
-}
+// The roles, least able first: a viewer reads, an operator also acts on monitors, an admin also manages users and
+// the state database's backups.
+export const ROLES = ["viewer", "operator", "admin"] as const;
 
-// The calls whose last argument is who asked, which the server fills in.
-export const takes_caller = new Set(["poll_monitor", "run_header_action", "run_action", "send_test_notification"]);
+// The writes anyone signed in may make, since they change only what one viewer sees: a page's open cards, a job log
+// being followed, and the page's own view settings.
+const viewer_writes = new Set<string>(["set_child_open", "watch_job", "renew_job_watch", "end_job_watch", "set_ui_setting"]);
+
+// The role a call needs: none for a read or a viewer's write, an operator's for anything that acts on a monitor.
+export function role_needed(method: string): string | null {
+  return /^(list_|get_|search_|lookup_|export_)/.test(method) || viewer_writes.has(method) ? null : "operator";
+}

@@ -2,7 +2,7 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { render_metrics } from "@x-tech-laboratories/x-libs/server/prometheus";
+import { render_metrics } from "@x-tech-laboratories/x-app/server/prometheus";
 
 import type { MetricsSource } from "../../core/contracts.ts";
 

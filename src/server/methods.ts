@@ -25,10 +25,13 @@ const log = create_logger_for("x_monitor.core.ui.api");
 export class ApiError extends Error {
   readonly status: number;
   readonly body: Record<string, unknown>;
+  // The status the base app's error replies answer with.
+  readonly statusCode: number;
 
   constructor(status: number, body: Record<string, unknown>) {
     super(String(body.error ?? `HTTP ${status}`));
     this.status = status;
+    this.statusCode = status;
     this.body = body;
   }
 }

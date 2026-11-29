@@ -39,7 +39,6 @@ export interface ReloadResult {
 // The parts of config.yaml the server reads, through the engine's config loader.
 export interface ConfigLoader {
   path: string;
-  auth_settings?: Record<string, unknown>;
   notifications?: Record<string, unknown>;
   exporters?: Record<string, unknown>;
 }

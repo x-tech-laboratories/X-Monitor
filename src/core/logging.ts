@@ -1,7 +1,7 @@
 // Loggers named by module path, such as "x_monitor.core.connectors.ssh_connector", whose levels change at run time.
 // A logger without a level of its own takes its nearest dotted parent's, then the root's, as Python's logging does.
 
-import { create_logger, format_record, level_for, type Level, type LevelSpec, type Logger, type LogRecord } from "@x-tech-laboratories/x-libs/log";
+import { create_logger, format_record, level_for, type Level, type LevelSpec, type Logger, type LogRecord } from "@x-tech-laboratories/x-app/log";
 
 // ── Levels ───────────────────────────────────────────────────────────────────
 

@@ -44,7 +44,7 @@ describe("initialization", () => {
 
   it("takes the database path from config or the override", () => {
     const folder = temp_folder();
-    expect(make_engine({ database: { path: join(folder, "custom.db") } }, { folder }).engine.db_path).toBe(join(folder, "custom.db"));
+    expect(make_engine({ database: join(folder, "custom.db") }, { folder }).engine.db_path).toBe(join(folder, "custom.db"));
     const override = join(folder, "override.db");
     expect(make_engine({}, { folder, db_path_override: override }).engine.db_path).toBe(override);
   });

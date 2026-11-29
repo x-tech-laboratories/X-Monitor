@@ -2,8 +2,8 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { apprise_urls, send_apprise, type AppriseType, type ProgramRunner } from "@x-tech-laboratories/x-libs/server/notify/apprise";
-import { mail_settings, send_mail, type MailSettings, type TransportFactory } from "@x-tech-laboratories/x-libs/server/notify/mail";
+import { apprise_urls, send_apprise, type AppriseType, type ProgramRunner } from "@x-tech-laboratories/x-app/server/notify/apprise";
+import { mail_settings, send_mail, type MailSettings, type TransportFactory } from "@x-tech-laboratories/x-app/server/notify/mail";
 
 import { Channel, type ChannelConfig, type Message } from "./channels.ts";
 

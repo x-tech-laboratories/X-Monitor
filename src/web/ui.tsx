@@ -1,9 +1,9 @@
 // The small pieces every view shares: a status's tone, a value marked with its status, the toast after an action,
 // and asking before one runs.
 
-import { Badge, type Tone } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { ConfirmDialog, open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Badge, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
+import { ConfirmDialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
 import { color_for, STATUS_COLORS } from "../shared/charts.ts";
 import type { ActionReply } from "../shared/page_view.ts";

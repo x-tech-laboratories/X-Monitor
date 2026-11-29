@@ -1,15 +1,15 @@
 // The overview: a tile per host, reachability strips, deployments and vulnerability findings, the status
 // donut and type treemap whose clicks filter the monitor table, and the recent metrics and events.
 
-import { Donut, ShareBar, Strip, Treemap } from "@x-tech-laboratories/x-libs/web/react/charts";
-import { SearchBox } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { PageHeading, Section, Tile, Tiles } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { DataTable } from "@x-tech-laboratories/x-libs/web/react/table";
-import { link } from "@x-tech-laboratories/x-libs/web/router";
+import { Donut, ShareBar, Strip, Treemap } from "@x-tech-laboratories/x-app/web/react/charts";
+import { SearchBox } from "@x-tech-laboratories/x-app/web/react/controls";
+import { PageHeading, Section, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { DataTable } from "@x-tech-laboratories/x-app/web/react/table";
+import { link } from "@x-tech-laboratories/x-app/web/router";
 import { useState } from "react";
 
-import { filter_rows } from "@x-tech-laboratories/x-libs/web/tables";
+import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 
 import { color_for, TRACK_COLOR } from "../../shared/charts.ts";
 import { calls, live, type FleetView, type MonitorRow, type OverviewView } from "../api.ts";

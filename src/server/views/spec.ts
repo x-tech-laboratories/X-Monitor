@@ -3,7 +3,7 @@
 // bar or uptime strip), then `metrics`, then `metric`, then the static and attribute forms; `host_card` and
 // `status_card` are reserved names with fixed renderings.
 
-import { python_format } from "@x-tech-laboratories/x-libs/python_text";
+import { python_format } from "@x-tech-laboratories/x-app/python_text";
 
 import type { Plugin } from "../../monitors/base/plugin_base.ts";
 import { fill_percent, share_percents, strip_states, STRIP_CELLS, up_share_text, CARD_KINDS } from "../../shared/charts.ts";

@@ -1,6 +1,6 @@
 // Runs a monitor's commands on the host X-Monitor itself runs on, which is how an agent runs the monitors it is handed.
 
-import { run_command } from "@x-tech-laboratories/x-libs/agent/commands";
+import { run_command } from "@x-tech-laboratories/x-app/agent/commands";
 
 import type { TransportConnection } from "../contracts.ts";
 

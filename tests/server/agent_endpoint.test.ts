@@ -1,8 +1,8 @@
 import fastify, { type FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { parse_private_key, sign_challenge } from "@x-tech-laboratories/x-libs/agent/keys";
-import { key_host_header } from "@x-tech-laboratories/x-libs/agent/protocol";
+import { parse_private_key, sign_challenge } from "@x-tech-laboratories/x-app/agent/keys";
+import { key_host_header } from "@x-tech-laboratories/x-app/agent/protocol";
 
 import { code_version } from "../../src/core/code_version.ts";
 import { AgentRegistry } from "../../src/core/connectors/agent_connector.ts";

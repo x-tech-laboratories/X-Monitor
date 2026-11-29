@@ -2,7 +2,7 @@
 // /sys/class/drm in one command. No GPU at all, a probe timeout, or a wedged NVIDIA driver is unavailable; nvidia-smi
 // reporting an error of its own is failed.
 
-import { float_or_null, format_fixed, parse_float, parse_int, partition, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { float_or_null, format_fixed, parse_float, parse_int, partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

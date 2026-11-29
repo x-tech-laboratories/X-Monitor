@@ -1,22 +1,21 @@
 // The views beside the monitors: recent events, every schedule, the notifications dialog, the system menu's log
-// levels and config reload, and Settings with backups and page plugins.
+// levels and config reload, and X-Monitor's sections of Settings.
 
-import { Badge, type Tone } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { BackupSettings } from "@x-tech-laboratories/x-libs/web/react/backup_settings";
-import { SearchBox, Select } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { Dialog, open_dialog } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { PageHeading, Section, SettingsGroup, SettingRow } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { open_context_menu } from "@x-tech-laboratories/x-libs/web/react/menus";
-import { PluginSettings, type PluginHost } from "@x-tech-laboratories/x-libs/web/react/plugins";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { DataTable } from "@x-tech-laboratories/x-libs/web/react/table";
-import { toast } from "@x-tech-laboratories/x-libs/web/react/toasts";
-import { link } from "@x-tech-laboratories/x-libs/web/router";
+import { Badge, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
+import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { PageHeading, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
+import { open_context_menu } from "@x-tech-laboratories/x-app/web/react/menus";
+import { PluginSettings, type PluginHost } from "@x-tech-laboratories/x-app/web/react/plugins";
+import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { DataTable } from "@x-tech-laboratories/x-app/web/react/table";
+import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
+import { link } from "@x-tech-laboratories/x-app/web/router";
 import { useState, type MouseEvent } from "react";
 
-import { filter_rows } from "@x-tech-laboratories/x-libs/web/tables";
+import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 
-import { backups, calls, live, type ScheduleRow } from "../api.ts";
+import { calls, live, type ScheduleRow } from "../api.ts";
 import { notify_error } from "../ui.tsx";
 import { LevelBadge } from "./body.tsx";
 
@@ -244,18 +243,20 @@ export function SystemMenu() {
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
-export function SettingsView({ plugins }: { plugins: PluginHost }) {
-  return (
-    <div className="page">
-      <PageHeading title="Settings" />
-      <SettingsGroup heading="Backups" hint="Copies of the state database: metrics, events, jobs and accounts.">
-        <BackupSettings device={backups} data_name="metrics, events, jobs and accounts" on_restored={() => setTimeout(() => window.location.reload(), 3000)} />
-      </SettingsGroup>
-      <PluginSettings host={plugins} />
-      <SettingsGroup heading="System">
+// X-Monitor's own sections of the base app's Settings, beside its backups, users and tokens: the notification channels,
+// the page's plugins, and the server's config and logging.
+export function monitor_settings(plugins: PluginHost): SettingsSection[] {
+  return [
+    {
+      id: "notifications", heading: "Notifications", hint: "The channels the server sends through, its maintenance windows and the muted monitors, all set in the config file.",
+      content: <SettingRow label="Channels"><button type="button" onClick={open_notifications}>Show channels…</button></SettingRow>,
+    },
+    { id: "plugins", heading: "Plugins", content: <PluginSettings host={plugins} heading={null} /> },
+    {
+      id: "system", heading: "System", content: <>
         <SettingRow label="Config"><button type="button" onClick={() => void reload_config()}>Reload config</button></SettingRow>
         <SettingRow label="Logging"><button type="button" onClick={open_log_levels}>Log levels</button></SettingRow>
-      </SettingsGroup>
-    </div>
-  );
+      </>,
+    },
+  ];
 }

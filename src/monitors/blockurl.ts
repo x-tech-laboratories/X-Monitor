@@ -8,7 +8,7 @@
 // Reading alone cannot see a database whose every write fails, which is how a corrupt index once held this monitor
 // green while nothing could be blocked.
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, http_request, type CmdResult, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import type { LayoutRow, UISpec } from "../shared/ui_spec.ts";

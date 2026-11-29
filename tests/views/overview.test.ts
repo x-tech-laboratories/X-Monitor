@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filter_rows } from "@x-tech-laboratories/x-libs/web/tables";
+import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 
 import { DatabaseManager } from "../../src/core/database/database.ts";
 import { parse_schedule } from "../../src/core/coordination/schedule.ts";

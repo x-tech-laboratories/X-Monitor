@@ -2,9 +2,9 @@
 // with row actions and toggle cells, button rows, dialogs and the job panel. Each reads the monitor's stored state
 // through its data view and returns plain JSON for the page to draw; nothing here holds a widget or a timer.
 
-import { python_format, python_str } from "@x-tech-laboratories/x-libs/python_text";
+import { python_format, python_str } from "@x-tech-laboratories/x-app/python_text";
 
-import { keyed_rows, type TableRow } from "@x-tech-laboratories/x-libs/web/tables";
+import { keyed_rows, type TableRow } from "@x-tech-laboratories/x-app/web/tables";
 
 import { metric_family_items } from "../../monitors/base/metric_family.ts";
 import type { Plugin } from "../../monitors/base/plugin_base.ts";

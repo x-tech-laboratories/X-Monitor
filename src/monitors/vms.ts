@@ -4,7 +4,7 @@
 // offline_warning is on, while cleanly shut-off VMs count as benign. A missing virsh or an unreachable libvirt measured
 // nothing, so both are unavailable.
 
-import { partition, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import type { ActionButtonSpec, LayoutRow, UISpec } from "../shared/ui_spec.ts";

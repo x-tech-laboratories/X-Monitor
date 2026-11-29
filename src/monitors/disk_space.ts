@@ -2,7 +2,7 @@
 // (default /), warning (percent used, default off) and threshold (percent used, default 90), either set to null to turn
 // that level off; usage at or above a limit is that level, and a df or parse error is unavailable.
 
-import { format_fixed } from "@x-tech-laboratories/x-libs/python_text";
+import { format_fixed } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import type { LayoutRow, UISpec } from "../shared/ui_spec.ts";
