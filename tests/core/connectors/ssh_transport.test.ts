@@ -113,6 +113,28 @@ describe("from_config", () => {
     expect(SSHConnection.from_config({ target_host: "fallback.host" }).host).toBe("fallback.host");
   });
 
+  it("takes what the user's ~/.ssh/config says of an alias for anything the monitor leaves unset", () => {
+    const client_config = "Host nas\n  HostName 10.0.0.5\n  User root\n  Port 2222\n";
+    const connection = SSHConnection.from_config({ ssh_config: { host: "nas" } }, undefined, client_config);
+    expect([connection.host, connection.address, connection.username, connection.port]).toEqual(["nas", "10.0.0.5", "root", 2222]);
+    const own = SSHConnection.from_config({ ssh_config: { host: "nas", username: "monitor", port: 22 } }, undefined, client_config);
+    expect([own.username, own.port]).toEqual(["monitor", 22]);
+    const plain = SSHConnection.from_config({ ssh_config: { host: "odin" } }, undefined, client_config);
+    expect([plain.address, plain.username, plain.port]).toEqual(["odin", null, 22]);
+  });
+
+  it("dials the alias's real name but keeps trusting its key under the alias", async () => {
+    const dialled: { host: string; host_key_alias?: string }[] = [];
+    const dialer = (async (options: { host: string; host_key_alias?: string }) => {
+      dialled.push(options);
+      throw new Error("no network in tests");
+    }) as never;
+    const connection = SSHConnection.from_config({ ssh_config: { host: "nas", username: "root" } }, dialer, "Host nas\n  HostName 10.0.0.5\n");
+    await connection.get_connection().catch(() => undefined);
+    expect(dialled[0]).toMatchObject({ host: "10.0.0.5" });
+    expect(connection.host).toBe("nas");
+  });
+
   it("defaults to localhost", () => {
     expect(SSHConnection.from_config({}).host).toBe("localhost");
   });

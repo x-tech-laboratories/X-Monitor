@@ -275,10 +275,10 @@ describe("global settings", () => {
 
   it("reports the settings that need a restart", async () => {
     await start([probe("a")]);
-    const result = await reload([probe("a")], { memory: { metric_history: 10 }, theme: { scheme: "dark" }, auth: { username: "u", password: "p" } });
+    const result = await reload([probe("a")], { memory: { metric_history: 10 }, theme: { scheme: "dark" }, session_seconds: 600 });
     expect(result.ok).toBe(true);
-    expect(result.restart_required).toEqual(["memory", "auth", "theme"]);
-    expect(result.summary()).toContain("restart required for: memory, auth, theme");
+    expect(result.restart_required).toEqual(["session_seconds", "memory", "theme"]);
+    expect(result.summary()).toContain("restart required for: session_seconds, memory, theme");
   });
 
   it("picks up an edited folder plugin", async () => {
@@ -290,8 +290,8 @@ describe("global settings", () => {
   });
 
   it("ignores the database path when it was overridden", () => {
-    expect(restart_required({ database: { path: "a" } }, { database: { path: "b" } }, true)).toEqual([]);
-    expect(restart_required({ database: { path: "a" } }, { database: { path: "b" } })).toEqual(["database.path"]);
+    expect(restart_required({ database: "a" }, { database: "b" }, true)).toEqual([]);
+    expect(restart_required({ database: "a" }, { database: "b" })).toEqual(["database"]);
   });
 });
 

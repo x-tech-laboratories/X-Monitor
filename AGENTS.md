@@ -1,14 +1,15 @@
 # Instructions for AI agents
 
-X-Monitor is a network and system monitor for Linux written in TypeScript: a Fastify server, a React page on X-App
-and Halon, and an optional agent for monitored hosts. Read `README.md` first; the design is in `docs/develop.md`.
+X-Monitor is a network and system monitor for Linux written in TypeScript on the X-App base app: `src/app.ts` defines it,
+the server is X-App's `run_server` with the engine as its services, the page X-App's `render_app` styled by Halon, and
+an optional agent runs on monitored hosts. Read `README.md` first; the design is in `docs/develop.md`.
 
 ## Setup and checks
 
-- `nix develop` (or `nix-shell`) gives Node 24 and the tools the tests need; then `npm ci`.
+- `nix develop ./nix` (or `nix-shell nix/shell.nix`) gives Node 24 and the tools the tests need; then `npm ci`.
 - `npm run dev:server` starts the server against `config.example.json`; `npm run dev:web` serves the page with hot reload.
 - `dev/demo/run.sh` starts the dashboard on a self-contained demo fleet, on its own free port, and `dev/demo/shoot.sh` screenshots it; use them to check a UI change. See `dev/demo/README.md`.
-- Run only the tests for what you changed (`npx vitest run tests/monitors/<name>.test.ts`), plus `npx tsc -p tsconfig.server.json --noEmit` or `tsconfig.web.json` and `npx oxlint <paths>`; CI runs `npm run build`, `npm test` and `npm run lint` in full.
+- Run only the tests for what you changed (`npx vitest run tests/monitors/<name>.test.ts`), plus `npx tsc -b` and `npx oxlint <paths>`; CI runs X-App's `app-ci` action (build, coverage against the floor in `config/vitest.config.ts`, lint) in full.
 
 ## Rules
 
@@ -18,6 +19,7 @@ and Halon, and an optional agent for monitored hosts. Read `README.md` first; th
 - Add a test for every behaviour you change, and a failing test first for every bug fix.
 - Commit messages follow Conventional Commits and end with an `Assisted-by:` trailer naming the tool.
 - Changes reach `main` only through a pull request whose CI passes.
+- What the base app does (sign-in, settings, backups, the API's routes, the page's shell) is changed in X-App, never by a copy here.
 
 ## X-Tech standards
 

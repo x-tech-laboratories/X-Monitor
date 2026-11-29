@@ -6,16 +6,16 @@
 // synced records, plan acknowledgements) to whoever installed a sink. A configured agent that has not dialled in is no
 // error: its connection exists from startup and fails each call with a clear message until the agent arrives.
 
-import { parse_public_key } from "@x-tech-laboratories/x-libs/agent/keys";
-import type { AppMessage } from "@x-tech-laboratories/x-libs/agent/protocol";
-import type { AgentConnection as HubConnection } from "@x-tech-laboratories/x-libs/server/agents/connection";
-import { AgentHub, type AgentStatus, type HubOptions } from "@x-tech-laboratories/x-libs/server/agents/hub";
+import { parse_public_key } from "@x-tech-laboratories/x-app/agent/keys";
+import type { AppMessage } from "@x-tech-laboratories/x-app/agent/protocol";
+import type { AgentConnection as HubConnection } from "@x-tech-laboratories/x-app/server/agents/connection";
+import { AgentHub, type AgentStatus, type HubOptions } from "@x-tech-laboratories/x-app/server/agents/hub";
 
 import {
   agent_app, ENGINE_CAPABILITY, stream_from_wire, type MonitorActionReply, type NotifyMessage, type PlanAckMessage, type RecordsMessage,
   type ServerAppMessage, type StreamSpec,
 } from "../../shared/agent_protocol.ts";
-import { python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { code_version } from "../code_version.ts";
 import type { TransportConnection } from "../contracts.ts";

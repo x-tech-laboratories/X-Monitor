@@ -30,13 +30,13 @@ const caplog = capture_logs();
 
 describe("loading", () => {
   it("loads a valid config", () => {
-    const config = new ConfigFileManager(write_yaml({ database: { path: "my.db" }, plugins: [] }));
-    expect(config.data.database?.path).toBe("my.db");
+    const config = new ConfigFileManager(write_yaml({ database: "my.db", plugins: [] }));
+    expect(config.data.database).toBe("my.db");
   });
 
   it("loads a JSON config, which is valid YAML", () => {
-    const config = new ConfigFileManager(write_text("config.json", JSON.stringify({ database: { path: "my.db" } })));
-    expect(config.data.database?.path).toBe("my.db");
+    const config = new ConfigFileManager(write_text("config.json", JSON.stringify({ database: "my.db" })));
+    expect(config.data.database).toBe("my.db");
   });
 
   it("reads YAML 1.1 booleans as PyYAML did", () => {
@@ -71,7 +71,7 @@ describe("loading", () => {
 describe("structure warnings", () => {
   it("warns about nothing in a known config", () => {
     new ConfigFileManager(write_yaml({
-      database: { path: "my.db" }, plugins: [{ name: "cpu", type: "cpu" }], agents: [{ id: "host", token: "t" }], notifications: { channels: [] },
+      database: "my.db", plugins: [{ name: "cpu", type: "cpu" }], agents: [{ id: "host", token: "t" }], notifications: { channels: [] },
     }));
     expect(caplog.records).toEqual([]);
   });
@@ -107,7 +107,7 @@ describe("structure warnings", () => {
 
 describe("database settings", () => {
   it("returns the configured path", () => {
-    expect(new ConfigFileManager(write_yaml({ database: { path: "/data/x-monitor.db" } })).database_settings.path).toBe("/data/x-monitor.db");
+    expect(new ConfigFileManager(write_yaml({ database: "/data/x-monitor.db" })).database_settings.path).toBe("/data/x-monitor.db");
   });
 
   it("defaults to x-monitor.db when missing", () => {
@@ -119,9 +119,9 @@ describe("database settings", () => {
   });
 
   it("reads the write batch and falls back on a bad one", () => {
-    expect(new ConfigFileManager(write_yaml({ database: { write_batch_seconds: "2.5" } })).write_batch_seconds).toBe(2.5);
-    expect(new ConfigFileManager(write_yaml({ database: { write_batch_seconds: "soon" } })).write_batch_seconds).toBe(1.0);
-    expect(caplog.text()).toContain("Invalid database.write_batch_seconds='soon'; falling back to 1.0");
+    expect(new ConfigFileManager(write_yaml({ write_batch_seconds: "2.5" })).write_batch_seconds).toBe(2.5);
+    expect(new ConfigFileManager(write_yaml({ write_batch_seconds: "soon" })).write_batch_seconds).toBe(1.0);
+    expect(caplog.text()).toContain("Invalid write_batch_seconds='soon'; falling back to 1.0");
   });
 });
 
@@ -133,7 +133,7 @@ describe("plugins", () => {
   });
 
   it("is empty when the key is absent", () => {
-    expect(new ConfigFileManager(write_yaml({ database: { path: "x.db" } })).plugins).toEqual([]);
+    expect(new ConfigFileManager(write_yaml({ database: "x.db" })).plugins).toEqual([]);
   });
 
   it("is empty when the file is missing", () => {
@@ -239,13 +239,10 @@ describe("notifications and control", () => {
   });
 });
 
-describe("auth settings", () => {
-  it("is empty when missing", () => {
-    expect(new ConfigFileManager(write_yaml({ plugins: [] })).auth_settings).toEqual({});
-  });
-
-  it("returns the configured auth", () => {
-    const config = new ConfigFileManager(write_yaml({ plugins: [], auth: { username: "admin", password: "secret" } }));
-    expect(config.auth_settings).toEqual({ username: "admin", password: "secret" });
+describe("an older config's auth block", () => {
+  it("is named as moved, pointing at the migration", () => {
+    new ConfigFileManager(write_yaml({ plugins: [], auth: { username: "admin" } }));
+    expect(caplog.text()).toContain("section 'auth' is no longer read");
+    expect(caplog.text()).toContain("x-monitor config migrate");
   });
 });

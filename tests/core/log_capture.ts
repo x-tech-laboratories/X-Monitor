@@ -1,6 +1,6 @@
 // Collects what the app logs during a test, as pytest's caplog did.
 
-import type { LogRecord } from "@x-tech-laboratories/x-libs/log";
+import type { LogRecord } from "@x-tech-laboratories/x-app/log";
 import { afterEach, beforeEach } from "vitest";
 
 import { set_log_sink } from "../../src/core/logging.ts";

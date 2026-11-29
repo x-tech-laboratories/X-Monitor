@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { generate_agent_key } from "@x-tech-laboratories/x-libs/agent/keys";
+import { generate_agent_key } from "@x-tech-laboratories/x-app/agent/keys";
 import fastify, { type FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 

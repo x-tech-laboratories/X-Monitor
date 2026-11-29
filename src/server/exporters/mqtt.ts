@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { hostname } from "node:os";
 
-import { reading_traits, slug } from "@x-tech-laboratories/x-libs/server/mqtt_discovery";
+import { reading_traits, slug } from "@x-tech-laboratories/x-app/server/mqtt_discovery";
 
 import type { MetricsSource } from "../../core/contracts.ts";
 import type { MetricRowDict } from "../../core/database/database.ts";

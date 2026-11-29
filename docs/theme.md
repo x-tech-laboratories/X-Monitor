@@ -9,5 +9,8 @@ they follow the scheme too.
 The scheme follows the system's light or dark setting until you pick one with the theme button in the top bar. The
 choice is kept in that browser.
 
-The `theme:` section of `config.yaml` (`scheme` and token overrides such as `primary`) is read, and a change to it is
-reported as needing a restart, but the page does not apply it.
+The config's `theme` pins a look for every browser, through the X-App base app: `scheme` (`light`, `dark` or `system`)
+takes the theme button away and shows that scheme, and `colors` sets Halon tokens in both schemes, such as
+`{ "scheme": "dark", "colors": { "accent": "#7c3aed", "status-danger": "#e11d48" } }`. A change takes effect on restart.
+An older config's keys (`primary`, `background`, `text`, `status_online` and the rest) are moved onto their tokens by
+`x-monitor config migrate` and the NixOS module.

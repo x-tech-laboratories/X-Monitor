@@ -1,37 +1,33 @@
-// Calls the server's JSON API: every route the page uses, named once here, with the shapes it answers with, which
-// the server's page-view builders (src/server/views/) make.
+// The calls the page makes, named once here over the server's "monitor" host table, with the shapes they answer
+// with, which the server's page-view builders (src/server/views/) make.
 
-import { create_api } from "@x-tech-laboratories/x-libs/web/api";
-import { create_accounts_client } from "@x-tech-laboratories/x-libs/web/accounts";
-import { backup_client } from "@x-tech-laboratories/x-libs/web/backups";
-import { create_watch } from "@x-tech-laboratories/x-libs/web/watch";
+import { data_watch, host_table, page } from "@x-tech-laboratories/x-app/app/web/page";
 
+import type { MonitorCall } from "../shared/monitor_api.ts";
 import type { ActionReply, MonitorPageView } from "../shared/page_view.ts";
 import type { Status } from "../shared/status.ts";
 import type { StripState } from "../shared/charts.ts";
 
-// The change feed's client id, sent with every call, so a change the page makes is not audited as a script's.
-let feed_client_id = (): string => "";
-
-export function use_feed_client_id(read: () => string): void {
-  feed_client_id = read;
-}
-
-export const api = create_api({ open_paths: ["/api/login"], headers: (): Record<string, string> => (feed_client_id() ? { "x-client-id": feed_client_id() } : {}) });
-export const accounts = create_accounts_client();
-// The state database's backups.
-export const backups = backup_client(api, "/api/state-backups");
-
 // Bumped whenever the server says something changed, so every open view loads again.
-export const changes = create_watch();
+export const changes = data_watch;
 
 // An open view loads again on each change the server announces, and each minute for ages that change on their own.
 export const live = { watch: changes, refresh_in_milliseconds: 60_000 };
 
-// The server-sent stream of changes.
-export const CHANGES_PATH = "/api/changes";
+// The event the server tells of the engine's changes by, as src/server/services.ts sends it.
+export const MONITOR_CHANGES_EVENT = "monitor_changes";
 
-const encoded = (text: string) => encodeURIComponent(text);
+// Every view loads again when the engine tells of a change; called once the page's host is set.
+export function follow_monitor_changes(): () => void {
+  return page().on_event?.(MONITOR_CHANGES_EVENT, () => changes.bump()) ?? (() => undefined);
+}
+
+// One call of the server's "monitor" table, which the page reaches once it has read what its host answers.
+function call<Result>(name: MonitorCall, ...args: unknown[]): Promise<Result> {
+  const table = host_table<Record<MonitorCall, (...args: never[]) => unknown>>("monitor");
+  if (table === null) return Promise.reject(new Error("This X-Monitor server does not answer the monitor calls."));
+  return (table[name] as unknown as (...args: unknown[]) => Promise<Result>)(...args);
+}
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
 
@@ -158,29 +154,29 @@ export interface ToggleRequest {
 }
 
 export const calls = {
-  sidebar: () => api<SidebarView>("/api/sidebar"),
-  save_ui_setting: (key: string, value: string) => api<void>(`/api/ui-settings/${encoded(key)}`, "PUT", { value }),
-  overview: () => api<OverviewView>("/api/overview"),
-  monitor: (id: string) => api<MonitorPageView>(`/api/monitors/${encoded(id)}/page`),
-  poll: (id: string) => api<{ polled: boolean }>(`/api/monitors/${encoded(id)}/poll`, "POST"),
-  run_action: (id: string, action_id: string, args: Record<string, unknown>, label: string) => api<ActionReply>(`/api/monitors/${encoded(id)}/run`, "POST", { action_id, args, label }),
-  toggle: (id: string, body: ToggleRequest) => api<ActionReply>(`/api/monitors/${encoded(id)}/toggle`, "POST", body),
-  cancel: (id: string) => api<ActionReply>(`/api/monitors/${encoded(id)}/jobs/cancel`, "POST"),
-  start_job: (id: string, action_id: string, label: string) => api<ActionReply>(`/api/monitors/${encoded(id)}/jobs/start`, "POST", { action_id, label }),
-  job_log: (id: string, job_id: number, after: number) => api<JobLog>(`/api/monitors/${encoded(id)}/jobs/${job_id}/log?after=${after}`),
-  watch_job: (id: string, job_id: number) => api<{ lease: string | null }>(`/api/monitors/${encoded(id)}/jobs/${job_id}/watch`, "POST"),
-  renew_watch: (lease: string) => api<{ ok: boolean }>(`/api/job-watches/${encoded(lease)}/renew`, "POST"),
-  end_watch: (lease: string) => api<{ ok: boolean }>(`/api/job-watches/${encoded(lease)}`, "DELETE"),
-  open_child: (id: string, child_id: string, open: boolean) => api<{ open: boolean }>(`/api/monitors/${encoded(id)}/children/${encoded(child_id)}/open`, "POST", { open }),
-  mute: (id: string, muted: boolean) => api<{ message: string }>(`/api/monitors/${encoded(id)}/mute`, "POST", { muted }),
-  // Python's REST event log, which the Events page reads.
-  events: (filter: { level: string; target: string; search: string }) => api<EventRow[]>(`/api/events?limit=500&level=${encoded(filter.level)}&target=${encoded(filter.target)}&search=${encoded(filter.search)}`),
-  schedules: () => api<ScheduleRow[]>("/api/schedules"),
-  logs: () => api<LogsView>("/api/logs/monitors"),
-  search_logs: (body: { monitor_ids: string[] | null; since: string; priority: number; unit: string; text: string; limit: number }) => api<{ rows: EntryRow[]; summary: string }>("/api/logs/search", "POST", body),
-  notifications: () => api<NotificationsView>("/api/notifications"),
-  send_test: (channel_id: string) => api<{ sent: boolean }>(`/api/notifications/${encoded(channel_id)}/test`, "POST"),
-  log_levels: () => api<{ levels: Record<string, string>; loggers: string[] }>("/api/log-levels"),
-  set_log_level: (logger: string, level: string | null) => api<{ levels: Record<string, string> }>("/api/log-levels", "POST", { logger, level }),
-  reload: () => api<{ ok: boolean; summary: string; restart_required?: string[] }>("/api/config/reload", "POST"),
+  sidebar: () => call<SidebarView>("get_sidebar"),
+  save_ui_setting: (key: string, value: string) => call<void>("set_ui_setting", key, value),
+  overview: () => call<OverviewView>("get_overview"),
+  monitor: (id: string) => call<MonitorPageView>("get_monitor_page", id),
+  poll: (id: string) => call<{ polled: boolean }>("poll_monitor", id),
+  run_action: (id: string, action_id: string, args: Record<string, unknown>, label: string) => call<ActionReply>("run_action", id, action_id, args, label),
+  toggle: (id: string, body: ToggleRequest) => call<ActionReply>("run_toggle", id, body.action_id, body.args ?? {}, body.wanted, body.label, body.row_key ?? null),
+  cancel: (id: string) => call<ActionReply>("cancel_job", id),
+  start_job: (id: string, action_id: string, label: string) => call<ActionReply>("start_job", id, action_id, label),
+  job_log: (id: string, job_id: number, after: number) => call<JobLog>("get_job_log", id, job_id, after),
+  watch_job: (id: string, job_id: number) => call<{ lease: string | null }>("watch_job", id, job_id),
+  renew_watch: (lease: string) => call<{ ok: boolean }>("renew_job_watch", lease),
+  end_watch: (lease: string) => call<{ ok: boolean }>("end_job_watch", lease),
+  open_child: (id: string, child_id: string, open: boolean) => call<{ open: boolean }>("set_child_open", id, child_id, open),
+  mute: (id: string, muted: boolean) => call<{ message: string }>("set_muted", id, muted),
+  events: (filter: { level: string; target: string; search: string }) => call<EventRow[]>("list_events", filter.level || null, filter.target || null, filter.search || null, 500),
+  schedules: () => call<ScheduleRow[]>("list_schedules"),
+  logs: () => call<LogsView>("list_journal_monitors"),
+  search_logs: (body: { monitor_ids: string[] | null; since: string; priority: number; unit: string; text: string; limit: number }) =>
+    call<{ rows: EntryRow[]; summary: string }>("search_logs", body.monitor_ids ?? [], body.since, body.priority, body.unit, body.text, body.limit),
+  notifications: () => call<NotificationsView>("get_notifications"),
+  send_test: (channel_id: string) => call<{ sent: boolean }>("send_test_notification", channel_id),
+  log_levels: () => call<{ levels: Record<string, string>; loggers: string[] }>("list_log_levels"),
+  set_log_level: (logger: string, level: string | null) => call<{ levels: Record<string, string> }>("set_log_level", logger, level),
+  reload: () => call<{ ok: boolean; summary: string; restart_required?: string[] }>("reload_config"),
 };

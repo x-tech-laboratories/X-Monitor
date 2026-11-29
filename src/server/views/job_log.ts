@@ -1,7 +1,7 @@
 // A job's log as its dialog shows it: the job's name, a one-line summary, its command, any error and its output lines,
 // and the watches that poll a running job every few seconds while someone has its log open.
 
-import { Leases } from "@x-tech-laboratories/x-libs/server/leases";
+import { Leases } from "@x-tech-laboratories/x-app/server/leases";
 
 import { action_id_of } from "../../core/coordination/jobs.ts";
 import type { JobDict, JobOutputDict } from "../../core/database/database.ts";

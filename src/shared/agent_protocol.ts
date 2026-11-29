@@ -4,8 +4,8 @@
 // X-Monitor adds rides as an app message on the same socket: event streams the agent watches, desktop
 // notifications, sleep inhibitors, and the plan and records of an agent that runs its own monitors.
 
-import type { AgentApp } from "@x-tech-laboratories/x-libs/agent/protocol";
-import { shell_app } from "@x-tech-laboratories/x-libs/agent/protocol";
+import type { AgentApp } from "@x-tech-laboratories/x-app/agent/protocol";
+import { shell_app } from "@x-tech-laboratories/x-app/agent/protocol";
 
 // ── App ──────────────────────────────────────────────────────────────────────
 

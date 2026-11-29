@@ -1,7 +1,7 @@
 // CPU utilization, overall and per core, sampled from /proc/stat and ranked against warning and threshold; a sample
 // that could not be read or parsed is unavailable.
 
-import { format_fixed } from "@x-tech-laboratories/x-libs/python_text";
+import { format_fixed } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of } from "../shared/status.ts";

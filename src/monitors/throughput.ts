@@ -1,6 +1,6 @@
 // Network interface throughput, sampled from /proc/net/dev.
 
-import { format_fixed, parse_int, split_lines, split_words } from "@x-tech-laboratories/x-libs/python_text";
+import { format_fixed, parse_int, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import type { CardSpec, ChartSpec } from "../shared/ui_spec.ts";

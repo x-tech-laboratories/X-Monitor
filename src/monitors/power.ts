@@ -1,6 +1,6 @@
 // Battery charge, external power and battery wear, read from /sys/class/power_supply.
 
-import { float_or_null, format_fixed, partition, split_lines } from "@x-tech-laboratories/x-libs/python_text";
+import { float_or_null, format_fixed, partition, split_lines } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

@@ -14,7 +14,7 @@
 // job. Config: flake, configuration, eval_agent, eval_interval, retry_interval, eval_timeout, job_poll,
 // max_input_age, drift_status, reboot_status, nix_bin, nix_args.
 
-import { python_dumps } from "@x-tech-laboratories/x-libs/python_text";
+import { python_dumps } from "@x-tech-laboratories/x-app/python_text";
 
 import { launch_command, parse_launch, parse_poll, poll_command, stream_stderr, workdir_for } from "../core/connectors/job_commands.ts";
 import { cmd_result, command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";

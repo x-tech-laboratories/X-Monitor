@@ -8,10 +8,10 @@ import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { plugin_entries } from "@x-tech-laboratories/x-libs/plugin_folder";
-import { create_plugin_host, type Plugin as HostPlugin, type PluginHost } from "@x-tech-laboratories/x-libs/plugins";
+import { plugin_entries } from "@x-tech-laboratories/x-app/plugin_folder";
+import { create_plugin_host, type Plugin as HostPlugin, type PluginHost } from "@x-tech-laboratories/x-app/plugins";
 
-import { python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { builtin_monitor_types } from "../../monitors/index.ts";
 import { Plugin, type PluginClass } from "../../monitors/base/plugin_base.ts";

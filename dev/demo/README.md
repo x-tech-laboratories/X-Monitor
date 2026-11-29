@@ -36,7 +36,7 @@ sample reading for each monitor's type instead of collecting, so every chart, ga
 fleet section has live data and nothing is contacted. A type with no sample in `sample.ts` shows as
 unavailable.
 
-The page is served from `dist/`, which `run.sh` builds once when it is missing; run `npx vite build`
+The page is served from `out/web/`, which `run.sh` builds once when it is missing; run `npx vite build -c config/vite.config.ts`
 after changing the page.
 
 ## Screenshot it
@@ -47,6 +47,6 @@ dev/demo/shoot.sh --port 8123 --schemes dark overview http  # some pages, one sc
 ```
 
 The pages are `overview`, `events`, `schedules`, `logs`, `journal` (with `--sample`), `group`, `http` and `systemd`; any other argument is taken as
-a path. The first run builds Playwright and its browsers from nixpkgs.
+a path. The first run fetches Playwright's browsers from nixpkgs, which match the pinned `playwright-core`; the shots are taken signed in as the demo admin.
 
 Stop the demo with Ctrl+C, or `pkill -f "x-monitor-demo/<port>"` when it runs in the background.

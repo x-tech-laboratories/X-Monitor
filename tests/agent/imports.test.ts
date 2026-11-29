@@ -7,7 +7,7 @@ const ROOT = resolve(import.meta.dirname, "../..");
 
 // The packages only the server or the page install: the dashboard, its web stack and the server's extras. The X-Libs
 // agent hub is plain Node, and the engine the agent runs its monitors with holds one.
-const SERVER_ONLY = [/^react(-dom)?(\/|$)/, /^fastify(\/|$)/, /^@fastify\//, /^@x-tech-laboratories\/x-libs\/(server\/(?!agents\/(hub|connection|agent)$)|web\/)/, /^@x-tech-laboratories\/halon/];
+const SERVER_ONLY = [/^react(-dom)?(\/|$)/, /^fastify(\/|$)/, /^@fastify\//, /^@x-tech-laboratories\/x-app\/(server\/(?!agents\/(hub|connection|agent)$)|web\/|app\/)/, /^@x-tech-laboratories\/halon/];
 
 function sources(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {

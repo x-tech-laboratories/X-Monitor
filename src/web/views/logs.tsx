@@ -1,14 +1,14 @@
 // The log search: journal entries from one or many hosts, read live from each host's journal monitor, in one table
 // that sorts, filters and groups; and the Logs page, which searches every host that has a journal monitor.
 
-import { Badge } from "@x-tech-laboratories/x-libs/web/react/badges";
-import { SearchBox, Select } from "@x-tech-laboratories/x-libs/web/react/controls";
-import { PageHeading, Section } from "@x-tech-laboratories/x-libs/web/react/layout";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-libs/web/react/states";
-import { DataTable, type TableColumn } from "@x-tech-laboratories/x-libs/web/react/table";
+import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
+import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { PageHeading, Section } from "@x-tech-laboratories/x-app/web/react/layout";
+import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { DataTable, type TableColumn } from "@x-tech-laboratories/x-app/web/react/table";
 import { useState } from "react";
 
-import { filter_rows, tree_rows } from "@x-tech-laboratories/x-libs/web/tables";
+import { filter_rows, tree_rows } from "@x-tech-laboratories/x-app/web/tables";
 
 import { calls, type EntryRow } from "../api.ts";
 import { notify_error } from "../ui.tsx";

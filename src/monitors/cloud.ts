@@ -4,7 +4,7 @@
 // cards and as the snapshot behind the detail cards; no responding metadata endpoint is unavailable rather than
 // failed, since not being a cloud host is a finding, not an error.
 
-import { python_dumps } from "@x-tech-laboratories/x-libs/python_text";
+import { python_dumps } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command, type LogEntry } from "../core/connectors/types.ts";
 import type { LayoutRow, UISpec } from "../shared/ui_spec.ts";

@@ -5,7 +5,7 @@
 // against warning and threshold, each optional (reversed when invert is set), and a timeout or a non-matching output is
 // failed. A command that never ran because the host was unreachable is unavailable.
 
-import { parse_float, parse_int, python_float_repr, python_regex } from "@x-tech-laboratories/x-libs/python_text";
+import { parse_float, parse_int, python_float_repr, python_regex } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command, type LogEntry } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

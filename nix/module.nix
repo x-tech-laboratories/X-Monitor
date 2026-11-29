@@ -15,36 +15,68 @@ let
     literalExpression
     ;
 
-  # Merge in dashboard/API auth when both authUsername and authPasswordFile
-  # are set. Only the password *path* is written to the generated YAML (which
-  # lands in the Nix store) — X-Monitor reads the file itself at runtime, so the
-  # password never enters the store.
-  withAuth =
-    if cfg.settings != null && cfg.authUsername != null && cfg.authPasswordFile != null then
-      cfg.settings
-      // {
-        auth =
-          (cfg.settings.auth or { })
-          // {
-            username = cfg.authUsername;
-            password_file = cfg.authPasswordFile;
-          }
-          // lib.optionalAttrs (cfg.authSessionSecretFile != null) {
-            session_secret_file = cfg.authSessionSecretFile;
-          };
-      }
-    else
-      cfg.settings;
+  # The theme block's keys from before Halon, by the token each sets, as `x-monitor config migrate` maps them.
+  theme_tokens = {
+    primary = "accent";
+    background = "surface-default";
+    background_muted = "surface-root";
+    text = "text-body";
+    text_muted = "text-secondary";
+    status_online = "status-success";
+    status_info = "status-info";
+    status_warning = "status-warning-text";
+    status_failed = "status-danger";
+    status_unavailable = "text-tertiary";
+    status_offline = "text-tertiary";
+  };
 
-  finalSettings = withAuth;
+  # A theme block in the current form, or one from before Halon turned into it.
+  migrate_theme =
+    theme:
+    if theme ? colors || !(builtins.any (key: theme_tokens ? ${key}) (builtins.attrNames theme)) then
+      theme
+    else
+      lib.optionalAttrs (theme ? scheme) { scheme = if theme.scheme == "auto" then "system" else theme.scheme; }
+      // {
+        colors = lib.mapAttrs' (key: value: lib.nameValuePair theme_tokens.${key} value) (lib.filterAttrs (key: _: theme_tokens ? ${key}) theme);
+      };
+
+  # The settings in the base app's config form: an older database or auth block is moved, as `x-monitor config
+  # migrate` moves it, so a configuration written for an older X-Monitor still evaluates.
+  settings = cfg.settings;
+  old_database = if builtins.isAttrs (settings.database or null) then settings.database else { };
+  old_auth = settings.auth or { };
+  migrated =
+    builtins.removeAttrs settings [ "database" "auth" "theme" ]
+    // lib.optionalAttrs (old_database ? write_batch_seconds) { inherit (old_database) write_batch_seconds; }
+    // lib.optionalAttrs (old_auth ? tokens) { inherit (old_auth) tokens; }
+    // lib.optionalAttrs (old_auth ? session_hours) { session_seconds = old_auth.session_hours * 3600; }
+    // lib.optionalAttrs (old_auth ? remember_days) { remembered_seconds = old_auth.remember_days * 86400; }
+    // lib.optionalAttrs (settings ? theme) { theme = migrate_theme settings.theme; };
 
   configFile =
     if cfg.configFile != null then
       cfg.configFile
-    else if finalSettings != null then
-      (pkgs.formats.yaml { }).generate "x-monitor.yaml" finalSettings
     else
-      throw "services.x-monitor: either configFile or settings must be set";
+      (pkgs.formats.json { }).generate "x-monitor.json" (
+        migrated
+        // {
+          database = "${cfg.dataDir}/x-monitor.db";
+          backups_folder = "${cfg.dataDir}/backups";
+          plugins_folder = "${cfg.dataDir}/plugins";
+        }
+      );
+
+  # The admins the service starts with: the accounts file's, and the one named here with its password hashed at start,
+  # so the password never enters the Nix store.
+  admins_file = "/run/x-monitor/admins";
+  write_admins = pkgs.writeShellScript "x-monitor-admins" ''
+    set -eu
+    install -m 0600 /dev/null ${admins_file}
+    ${lib.optionalString (cfg.accountsFile != null) "cat ${lib.escapeShellArg (toString cfg.accountsFile)} > ${admins_file}"}
+    ${lib.optionalString (cfg.authUsername != null && cfg.authPasswordFile != null)
+      "${cfg.package}/bin/x-monitor-hash-password ${lib.escapeShellArg cfg.authUsername} ${admins_file} < ${lib.escapeShellArg (toString cfg.authPasswordFile)} > /dev/null"}
+  '';
 
 in
 {
@@ -61,16 +93,16 @@ in
     configFile = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = literalExpression "./x-monitor.yaml";
+      example = literalExpression "./x-monitor.json";
       description = ''
-        Path to a pre-written X-Monitor config.yaml.
-        Mutually exclusive with <option>services.x-monitor.settings</option>.
+        Path to a pre-written X-Monitor config in JSON, naming its own database and backups folder. Without it the
+        config is written from <option>services.x-monitor.settings</option>.
       '';
     };
 
     settings = mkOption {
-      type = types.nullOr (pkgs.formats.yaml { }).type;
-      default = null;
+      type = (pkgs.formats.json { }).type;
+      default = { };
       example = literalExpression ''
         {
           plugins = [
@@ -83,10 +115,16 @@ in
         }
       '';
       description = ''
-        X-Monitor configuration as a Nix attribute set, serialized to YAML and
-        passed to the service. Mutually exclusive with
-        <option>services.x-monitor.configFile</option>.
+        X-Monitor configuration as a Nix attribute set, written as JSON with the database and backups in
+        <option>dataDir</option>. An older config's `database`, `auth` and `theme` blocks are moved into the current
+        form.
       '';
+    };
+
+    host = mkOption {
+      type = types.str;
+      default = "0.0.0.0";
+      description = "Address the dashboard, API and the agents' socket listen on.";
     };
 
     port = mkOption {
@@ -98,7 +136,7 @@ in
     dataDir = mkOption {
       type = types.str;
       default = "/var/lib/x-monitor";
-      description = "Directory for persistent data (SQLite database).";
+      description = "Directory for persistent data: the SQLite database, its backups and the page's plugins.";
     };
 
     user = mkOption {
@@ -124,10 +162,8 @@ in
       default = null;
       example = "admin";
       description = ''
-        An admin's user name, signing in on the dashboard's sign-in page.
-        Must be set together with <option>authPasswordFile</option>; if only
-        one is set, X-Monitor logs a warning and leaves that account out.
-        Further users are added on the Users page, and the accounts file
+        An admin's user name, signing in on the dashboard's sign-in page. Must be set together with
+        <option>authPasswordFile</option>. Further users are added in Settings, and the accounts file
         (<option>accountsFile</option>) can declare more admins.
       '';
     };
@@ -137,10 +173,8 @@ in
       default = null;
       example = "/run/secrets/x_monitor_dashboard_password";
       description = ''
-        Path to a file on this host containing that admin's password.
-        X-Monitor reads it at runtime, so the password never enters the Nix
-        store — point this at a sops-nix/agenix-managed secret readable by
-        the X-Monitor service user (<option>user</option>).
+        Path to a file on this host containing that admin's password, hashed into the service's accounts file each
+        time it starts, so the password never enters the Nix store.
       '';
     };
 
@@ -149,9 +183,8 @@ in
       default = null;
       example = "/run/secrets/x_monitor_accounts";
       description = ''
-        Path to an accounts file of `name:hash` lines, written by
-        `npm run hash-password`, whose users are admins the dashboard cannot
-        change. Read at runtime, so it never enters the Nix store.
+        Path to an accounts file of `name:hash` lines, written by `x-monitor-hash-password`, whose users are admins
+        the dashboard cannot change. Read at runtime, so it never enters the Nix store.
       '';
     };
 
@@ -160,28 +193,27 @@ in
       default = null;
       example = "/run/secrets/x_monitor_env";
       description = ''
-        A file of `X_MONITOR_*` variables for the service, such as the
-        single sign-on settings (`X_MONITOR_OIDC_*`), kept out of the Nix store.
+        A file of `X_MONITOR_*` variables for the service, such as the single sign-on settings (`X_MONITOR_OIDC_*`),
+        kept out of the Nix store.
       '';
     };
 
     authSessionSecretFile = mkOption {
       type = types.nullOr types.path;
       default = null;
-      example = "/run/secrets/x_monitor_session_secret";
-      description = ''
-        No longer used: sessions are kept in X-Monitor's database, so they
-        survive restarts without a signing key. Kept so existing configurations
-        still evaluate; X-Monitor logs that it ignores the setting.
-      '';
+      description = "No longer used: sessions are kept in X-Monitor's accounts database. Kept so existing configurations still evaluate.";
     };
   };
 
   config = mkIf cfg.enable {
     assertions = [
       {
-        assertion = !(cfg.configFile != null && cfg.settings != null);
-        message = "services.x-monitor: configFile and settings are mutually exclusive — set only one.";
+        assertion = cfg.accountsFile != null || (cfg.authUsername != null && cfg.authPasswordFile != null);
+        message = "services.x-monitor: set accountsFile, or authUsername with authPasswordFile, so someone can sign in.";
+      }
+      {
+        assertion = (cfg.authUsername == null) == (cfg.authPasswordFile == null);
+        message = "services.x-monitor: authUsername and authPasswordFile are set together.";
       }
     ];
 
@@ -192,27 +224,29 @@ in
       after = [ "network.target" ];
 
       # ping, for the ICMP connector, must be on PATH; SSH is spoken natively, so no ssh client is needed.
-      path = [
-        pkgs.iputils
-      ];
+      path = [ pkgs.iputils ];
 
-      # The known_hosts file the SSH connector's trust-on-first-use keeps lives here, since ProtectHome hides ~/.ssh.
       environment = {
+        X_MONITOR_CONFIG = toString configFile;
+        X_MONITOR_PASSWORD_HASH_FILE = admins_file;
+        X_MONITOR_HOST = cfg.host;
+        X_MONITOR_PORT = toString cfg.port;
+        # The known_hosts file the SSH connector's trust-on-first-use keeps lives here, since ProtectHome hides ~/.ssh.
         XMONITOR_SSH_CONTROL_DIR = "/tmp/x-monitor-ssh";
-      }
-      // lib.optionalAttrs (cfg.accountsFile != null) {
-        X_MONITOR_PASSWORD_HASH_FILE = toString cfg.accountsFile;
       };
 
       serviceConfig = {
-        ExecStart = "${cfg.package}/bin/x-monitor --config ${configFile} --db ${cfg.dataDir}/x-monitor.db --port ${toString cfg.port}";
+        ExecStartPre = write_admins;
+        ExecStart = lib.getExe cfg.package;
         User = cfg.user;
         Group = cfg.group;
         WorkingDirectory = cfg.dataDir;
         StateDirectory = "x-monitor";
         StateDirectoryMode = "0750";
+        RuntimeDirectory = "x-monitor";
+        RuntimeDirectoryMode = "0700";
         EnvironmentFile = lib.mkIf (cfg.environmentFile != null) cfg.environmentFile;
-        # A restore picked in Settings exits with 75 and is taken in on the next start.
+        # A restore made in Settings exits with 75 and starts again on the restored database.
         Restart = "on-failure";
         RestartSec = "5s";
 

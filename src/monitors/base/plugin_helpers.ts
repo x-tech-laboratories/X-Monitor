@@ -3,7 +3,7 @@
 
 import { spawnSync } from "node:child_process";
 
-import { format_duration as x_format_duration, parse_duration as x_parse_duration } from "@x-tech-laboratories/x-libs/durations";
+import { format_duration as x_format_duration, parse_duration as x_parse_duration } from "@x-tech-laboratories/x-app/durations";
 
 import { log_level_of, severity, status_of, type LogLevel, type Status } from "../../shared/status.ts";
 import { format_bytes as shared_format_bytes } from "../../shared/ui_registry.ts";

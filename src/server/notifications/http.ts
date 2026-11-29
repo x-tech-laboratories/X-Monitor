@@ -2,9 +2,9 @@
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { deliver, type Fetch } from "@x-tech-laboratories/x-libs/server/notify/http";
-import { ntfy_priority, ntfy_settings, ntfy_tags, send_ntfy, type NtfySettings } from "@x-tech-laboratories/x-libs/server/notify/ntfy";
-import { fill_placeholders, send_webhook, webhook_settings, type WebhookSettings } from "@x-tech-laboratories/x-libs/server/notify/webhook";
+import { deliver, type Fetch } from "@x-tech-laboratories/x-app/server/notify/http";
+import { ntfy_priority, ntfy_settings, ntfy_tags, send_ntfy, type NtfySettings } from "@x-tech-laboratories/x-app/server/notify/ntfy";
+import { fill_placeholders, send_webhook, webhook_settings, type WebhookSettings } from "@x-tech-laboratories/x-app/server/notify/webhook";
 
 import { Channel, per_status, type ChannelConfig, type Message } from "./channels.ts";
 

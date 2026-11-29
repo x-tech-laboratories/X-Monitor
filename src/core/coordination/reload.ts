@@ -4,10 +4,13 @@ import { deep_equal } from "../python.ts";
 
 // Settings read once at startup, as [section, key]; a null key compares the whole section.
 const restart_settings: [string, string | null][] = [
-  ["database", "path"],
-  ["database", "write_batch_seconds"],
+  ["database", null],
+  ["write_batch_seconds", null],
+  ["backups_folder", null],
+  ["plugins_folder", null],
+  ["session_seconds", null],
+  ["remembered_seconds", null],
   ["memory", null],
-  ["auth", null],
   ["theme", null],
 ];
 
@@ -63,7 +66,7 @@ function setting(config: Config, section: string, key: string | null): unknown {
 export function restart_required(old: Config, next: Config, db_path_overridden = false): string[] {
   const names: string[] = [];
   for (const [section, key] of restart_settings) {
-    if (db_path_overridden && section === "database" && key === "path") continue;
+    if (db_path_overridden && section === "database") continue;
     if (!deep_equal(setting(old, section, key) ?? null, setting(next, section, key) ?? null)) names.push(key === null ? section : `${section}.${key}`);
   }
   return names;

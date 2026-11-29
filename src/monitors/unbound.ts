@@ -5,7 +5,7 @@
 // warning, with rates only judged once min_queries have been answered. A script that exits non-zero or prints
 // unparseable output is unavailable.
 
-import { python_float_repr, python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_float_repr, python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

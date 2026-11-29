@@ -1,8 +1,8 @@
 // The sidebar: the fixed views, then the monitor tree with live status dots, its expand, collapse, expand-failed and
 // accordion tools, and the open branches kept on the server so they survive a reload.
 
-import { Tree, type TreeItem } from "@x-tech-laboratories/x-libs/web/react/tree";
-import { link } from "@x-tech-laboratories/x-libs/web/router";
+import { Tree, type TreeItem } from "@x-tech-laboratories/x-app/web/react/tree";
+import { link } from "@x-tech-laboratories/x-app/web/router";
 import { useEffect, useState } from "react";
 
 import type { SidebarSettings, TreeNode } from "../api.ts";

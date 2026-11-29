@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { python_dumps } from "@x-tech-laboratories/x-libs/python_text";
+import { python_dumps } from "@x-tech-laboratories/x-app/python_text";
 
 import { cmd_result, CollectResult, type CmdResult } from "../../src/core/connectors/types.ts";
 import type { PluginConfig } from "../../src/monitors/base/plugin_helpers.ts";

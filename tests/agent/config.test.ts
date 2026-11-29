@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { generate_agent_key } from "@x-tech-laboratories/x-libs/agent/keys";
+import { generate_agent_key } from "@x-tech-laboratories/x-app/agent/keys";
 import { describe, expect, it } from "vitest";
 
 import { load_config } from "../../src/agent/config.ts";

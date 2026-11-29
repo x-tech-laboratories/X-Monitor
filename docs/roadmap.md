@@ -5,7 +5,7 @@
 - [x] Core SSH utility for remote access
 - [x] Hierarchical plugin/group support
 - [x] Ping/ICMP uptime module
-- [x] Web dashboard (React, X-Libs widgets and the Halon theme)
+- [x] Web dashboard (React, X-App widgets and the Halon theme)
 - [x] Disk space monitor (any path/mountpoint via `df`, threshold alerting)
 - [x] ZFS pool health monitor (DEGRADED/FAULTED detection)
 - [x] SMART disk health monitor
@@ -43,4 +43,4 @@
 - [x] Per-core CPU breakdown in the CPU monitor
 - [x] AMD and Intel GPUs in the GPU monitor, auto-detected alongside NVIDIA
 - [x] Agents that keep running their host's monitors while cut off from the server
-- [x] TypeScript on the X-Tech stack (Node, Fastify, React, X-Libs)
+- [x] TypeScript on the X-Tech stack (Node, Fastify, React, X-App)

@@ -1,8 +1,8 @@
 // What the rendered tests share: the dialog, toast and menu hosts the Shell holds, and page views to draw.
 
-import { Dialogs } from "@x-tech-laboratories/x-libs/web/react/dialog";
-import { ContextMenus } from "@x-tech-laboratories/x-libs/web/react/menus";
-import { Toasts } from "@x-tech-laboratories/x-libs/web/react/toasts";
+import { Dialogs } from "@x-tech-laboratories/x-app/web/react/dialog";
+import { ContextMenus } from "@x-tech-laboratories/x-app/web/react/menus";
+import { Toasts } from "@x-tech-laboratories/x-app/web/react/toasts";
 import type { ReactNode } from "react";
 
 import type { ActionReply, BodyView, MonitorPageView, WidgetView } from "../../src/shared/page_view.ts";

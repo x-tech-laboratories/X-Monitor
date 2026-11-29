@@ -12,9 +12,9 @@
 
 import { dirname } from "node:path";
 
-import { watch_config } from "@x-tech-laboratories/x-libs/config_watch";
+import { watch_config } from "@x-tech-laboratories/x-app/config_watch";
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { AgentConnection } from "../connectors/agent_connector.ts";
 import type { AgentRegistry } from "../connectors/agent_connector.ts";
@@ -176,12 +176,15 @@ export interface EngineOptions {
   exporters?: ExportersFactory;
   // The built-in monitor types, when a test brings its own.
   builtins?: Record<string, () => Promise<PluginClass>>;
+  // Told the config as it now stands after a reload applied it, such as to read its tokens again.
+  on_reload?: (config: Record<string, unknown>) => void;
 }
 
 // ── Engine ───────────────────────────────────────────────────────────────────
 
 export class XMonitorEngine implements EngineLike {
   readonly local_agent: string | null;
+  private readonly on_reload: ((config: Record<string, unknown>) => void) | null;
   config_loader: ConfigFileManager;
   config: Record<string, unknown>;
   plugin_loader: PluginLoader;
@@ -246,6 +249,7 @@ export class XMonitorEngine implements EngineLike {
   constructor(config_path: string, options: EngineOptions = {}) {
     this.local_agent = options.local_agent ?? null;
     this.builtins = options.builtins;
+    this.on_reload = options.on_reload ?? null;
     this.config_loader = new ConfigFileManager(config_path);
     this.config = this.config_loader.data;
     this.plugin_loader = this.new_loader(this.config_loader);
@@ -1048,6 +1052,7 @@ export class XMonitorEngine implements EngineLike {
     }
     await this.apply_reload(plan, result);
     this.record_reload(result);
+    this.on_reload?.(this.config);
     this.spawn(() => this.agent_plans.refresh());
     return result;
   }

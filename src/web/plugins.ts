@@ -1,9 +1,11 @@
-// The page's plugin host: plugins the server lists under /plugins, each on or off and with its settings kept in this
+// The page's plugin host: plugins the server lists under /api/plugins, each on or off and with its settings kept in this
 // browser, shown in Settings.
 
-import { create_plugin_host, json_plugin_storage, type PluginHost } from "@x-tech-laboratories/x-libs/plugins";
-import { load_plugin_modules, share_modules } from "@x-tech-laboratories/x-libs/web/plugin_imports";
+import { create_plugin_host, json_plugin_storage, type PluginHost } from "@x-tech-laboratories/x-app/plugins";
+import { load_plugin_modules, share_modules } from "@x-tech-laboratories/x-app/web/plugin_imports";
 import * as React from "react";
+
+import { app } from "../app.ts";
 import * as jsx_runtime from "react/jsx-runtime";
 
 const STORAGE_KEY = "x-monitor.plugins";
@@ -19,7 +21,7 @@ function browser_storage(): Storage | null {
 const storage = browser_storage();
 
 export const plugin_host: PluginHost = create_plugin_host({
-  app: { id: "x-monitor", version: "0.2.0" },
+  app: { id: app.id, version: app.version },
   storage: storage ? json_plugin_storage({ get: () => storage.getItem(STORAGE_KEY), set: (text) => storage.setItem(STORAGE_KEY, text) }) : undefined,
   on_error: (plugin_id, error) => console.warn(`plugin ${plugin_id}:`, error),
 });
@@ -28,7 +30,7 @@ export const plugin_host: PluginHost = create_plugin_host({
 export async function start_plugins(): Promise<void> {
   share_modules({ react: React, "react/jsx-runtime": jsx_runtime });
   try {
-    const loaded = await load_plugin_modules("plugins/index.json");
+    const loaded = await load_plugin_modules("api/plugins/index.json");
     for (const plugin of loaded.plugins) await plugin_host.add(plugin);
     for (const problem of loaded.problems) console.warn(`plugin ${problem.name}: ${problem.problem}`);
   } catch {

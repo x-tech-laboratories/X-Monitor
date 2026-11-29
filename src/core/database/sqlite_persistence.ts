@@ -8,7 +8,7 @@
 
 import { DatabaseSync } from "node:sqlite";
 
-import { migrate, type SqlDatabase, type SqlValue } from "@x-tech-laboratories/x-libs/sql";
+import { migrate, type SqlDatabase, type SqlValue } from "@x-tech-laboratories/x-app/sql";
 
 import { status_of } from "../../shared/status.ts";
 import { create_logger_for } from "../logging.ts";

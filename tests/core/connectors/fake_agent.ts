@@ -3,7 +3,7 @@
 
 import { EventEmitter } from "node:events";
 
-import { generate_agent_key, parse_private_key, sign_challenge } from "@x-tech-laboratories/x-libs/agent/keys";
+import { generate_agent_key, parse_private_key, sign_challenge } from "@x-tech-laboratories/x-app/agent/keys";
 
 import type { AgentRegistry } from "../../../src/core/connectors/agent_connector.ts";
 import { code_version } from "../../../src/core/code_version.ts";

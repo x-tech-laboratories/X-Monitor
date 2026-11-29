@@ -125,7 +125,7 @@ export function temp_folder(): string {
 export function make_engine(config: Record<string, unknown> = {}, options: EngineOptions & { folder?: string; handler?: CommandHandler } = {}): Harness {
   const folder = options.folder ?? temp_folder();
   const path = join(folder, "config.yaml");
-  const write = (next: Record<string, unknown>) => writeFileSync(path, stringify({ database: { path: join(folder, "t.db"), write_batch_seconds: 0 }, ...next }));
+  const write = (next: Record<string, unknown>) => writeFileSync(path, stringify({ database: join(folder, "t.db"), write_batch_seconds: 0, ...next }));
   write(config);
   const engine = new XMonitorEngine(path, { builtins: test_builtins, ...options });
   engine.connectors.ssh_dialer = fake_dialer(options.handler);

@@ -4,7 +4,7 @@
 // per probe. Every check reachable is online; any check down is failed, with no warning tier. The target itself being
 // unreachable, so the probe never ran, is unavailable: nothing was measured.
 
-import { python_repr } from "@x-tech-laboratories/x-libs/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import type { CardSpec, ChartSpec, LayoutRow, UISpec } from "../shared/ui_spec.ts";

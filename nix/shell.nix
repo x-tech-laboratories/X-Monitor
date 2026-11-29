@@ -1,3 +1,4 @@
+# The development shell without flakes: nix-shell nix/shell.nix gives what `nix develop ./nix` does.
 { pkgs ? import <nixpkgs> { } }:
 
 pkgs.mkShell {
