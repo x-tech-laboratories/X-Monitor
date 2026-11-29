@@ -20,10 +20,16 @@ afterEach(async () => {
 
 describe("the Python dashboard's addresses", () => {
   it("lead a monitor's old address to its page", async () => {
-    server = await serve(fake_engine([fake_monitor("nas/zfs")], new DatabaseManager()));
-    const reply = await server.app.inject({ url: "/monitor/nas%2Fzfs" });
+    server = await serve(fake_engine([fake_monitor("Local Services")], new DatabaseManager()));
+    const reply = await server.app.inject({ url: "/monitor/Local%20Services" });
     expect(reply.statusCode).toBe(302);
-    expect(reply.headers.location).toBe("/#/monitor/nas%2Fzfs");
+    expect(reply.headers.location).toBe("/#/monitor/Local%20Services");
+  });
+
+  // X-App refuses a path that escapes a slash, so the sign-in guard and the router never read it differently.
+  it("refuses an old address whose id escapes a slash, as every X-App server does", async () => {
+    server = await serve(fake_engine([fake_monitor("nas/zfs")], new DatabaseManager()));
+    expect((await server.app.inject({ url: "/monitor/nas%2Fzfs" })).statusCode).toBe(400);
   });
 
   it("lead the events, schedules and logs pages to theirs", async () => {

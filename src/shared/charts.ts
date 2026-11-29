@@ -24,7 +24,7 @@ export const GAUGE_SWEEP_LENGTH = (2 * Math.PI * GAUGE_RADIUS * GAUGE_SWEEP_DEGR
 export const STATUS_COLORS: Record<Status | "offline", string> = {
   online: "var(--status-success)",
   info: "var(--status-info)",
-  warning: "var(--status-warning-text)",
+  warning: "var(--status-warning)",
   failed: "var(--status-danger)",
   unavailable: "var(--text-tertiary)",
   offline: "var(--text-tertiary)",

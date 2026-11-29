@@ -30,6 +30,10 @@ for infrastructure definitions; SQLite holds the runtime state. `X_MONITOR_CONFI
 }
 ```
 
+A monitor's `id` names it in addresses such as `/#/monitor/{id}` and `/api/monitors/{id}`, so keep it to letters,
+digits, `-`, `_` and `.`; a `/` in an id cannot reach the server, which, as every X-App server does, refuses a path
+that escapes a slash.
+
 The base app's keys are:
 
 | Key | Holds |

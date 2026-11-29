@@ -1,6 +1,5 @@
-// The page on the base app: X-Monitor's views as its pages, the monitor tree under the sidebar's rows, the
-// Notifications and System tools in the header, its own Settings sections, and the engine's changes and the page's
-// plugins followed once signed in.
+// The page on the base app: X-Monitor's views as its pages, the monitor tree under the sidebar's rows, its own
+// Settings sections, and the engine's changes and the page's plugins followed once signed in.
 
 import "./app.css";
 import { render_app } from "@x-tech-laboratories/x-app/app/web/app_page";
@@ -14,7 +13,7 @@ import { plugin_host, start_plugins } from "./plugins.ts";
 import { LogsView } from "./views/logs.tsx";
 import { MonitorView } from "./views/monitor.tsx";
 import { OverviewView } from "./views/overview.tsx";
-import { EventsView, monitor_settings, open_notifications, SchedulesView, SystemMenu } from "./views/side_views.tsx";
+import { EventsView, monitor_settings, SchedulesView } from "./views/side_views.tsx";
 import { MonitorTree } from "./views/sidebar.tsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────
@@ -38,7 +37,7 @@ function save_sidebar_settings(changes_made: Partial<SidebarSettings>): void {
   if (changes_made.accordion !== undefined) keep("tree_accordion", changes_made.accordion ? "1" : "");
 }
 
-// The monitor tree, the header's tools and the sidebar's kept width, around every page once signed in.
+// The monitor tree and the sidebar's kept width, around every page once signed in.
 export function use_monitor_chrome(parts: readonly string[]): AppChrome {
   const sidebar = use_resource(() => calls.sidebar(), [], live);
   // The engine's changes and the page's plugins are followed for as long as the page is open.
@@ -50,7 +49,6 @@ export function use_monitor_chrome(parts: readonly string[]): AppChrome {
   const monitor_id = parts[0] === "monitor" ? (parts[1] ?? null) : null;
   return {
     sidebar: sidebar.data && <MonitorTree nodes={sidebar.data.nodes} settings={sidebar.data.settings} monitor_id={monitor_id} on_settings={save_sidebar_settings} />,
-    tools: <><button type="button" onClick={open_notifications}>Notifications</button><SystemMenu /></>,
     sidebar_width: {
       default_width: sidebar.data?.settings.drawer_width ?? 248, min: 200, max: 600,
       on_change: (width, done) => {

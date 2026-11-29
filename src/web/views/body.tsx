@@ -98,7 +98,7 @@ function ChartCard({ widget }: { widget: ChartView }) {
     return { label: each.label, color: color_for(`series-${(index % 3) + 1}`), points: widget.times.map((time, point): [number, number | null] => [time, values[point] ?? null]) };
   });
   const format = widget.style === "mirror" ? (value: number) => String(Math.abs(Math.round(value * 100) / 100)) : (value: number) => String(Math.round(value * 100) / 100);
-  return <LineChart title={widget.title} series={series} format={format} scale={widget.style === "mirror" ? "fit" : "zero"} format_time={(epoch) => new Date(epoch * 1000).toLocaleTimeString()} />;
+  return <div className="charts"><LineChart title={widget.title} series={series} format={format} scale={widget.style === "mirror" ? "fit" : "zero"} format_time={(epoch) => new Date(epoch * 1000).toLocaleTimeString()} /></div>;
 }
 
 // ── Feeds ────────────────────────────────────────────────────────────────────
@@ -328,13 +328,10 @@ function ChildCard({ parent_id, card }: { parent_id: string; card: ChildCardView
   };
   const style: CSSProperties = { flex: `${card.col_span} 1 calc(${card.col_span} * ${card.min_width})`, minWidth: card.min_width, ...(card.height ? { height: card.height, overflowY: "auto" } : {}) };
   return (
-    <div className="panel child-card" style={style}>
-      <button type="button" className="panel-head child-head" aria-expanded={card.open} onClick={() => void toggle()}>
-        <span aria-hidden="true">{card.open ? "▾" : "▸"}</span>
-        <StatusDot state={card.state} />
-        <span>{card.label}</span>
-      </button>
-      {card.open && card.body && <div className="child-body"><Body body={card.body} /></div>}
+    <div className="child-card" style={style}>
+      <Section level={3} title={<><StatusDot state={card.state} />{card.label}</>} fold={{ open: card.open, on_toggle: () => void toggle() }}>
+        {card.open && card.body && <Body body={card.body} />}
+      </Section>
     </div>
   );
 }
