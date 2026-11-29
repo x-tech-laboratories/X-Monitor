@@ -95,6 +95,19 @@ describe("the monitor tree", () => {
     expect(screen.getByText("Host A")).toBeTruthy();
     expect(saved).toHaveBeenCalledWith({ expanded: ["a", "compute"] });
   });
+
+  it("joins its fold tools into one group of icon buttons, accordion mode pressed while on", () => {
+    const saved = vi.fn();
+    render(<MonitorTree nodes={NODES} settings={{ drawer_width: 248, expanded: [], accordion: false }} monitor_id={null} on_settings={saved} />);
+    const group = screen.getByRole("group", { name: "Fold the tree" });
+    expect(group.querySelectorAll("button svg")).toHaveLength(4);
+    expect(group.textContent).toBe("");
+    const accordion = screen.getByRole("button", { name: "Accordion mode" });
+    expect(accordion.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(accordion);
+    expect(accordion.getAttribute("aria-pressed")).toBe("true");
+    expect(saved).toHaveBeenCalledWith({ accordion: true });
+  });
 });
 
 // ── Schedules ────────────────────────────────────────────────────────────────

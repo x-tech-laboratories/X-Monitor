@@ -80,7 +80,7 @@ function RepeatCard({ widget }: { widget: RepeatView }) {
     );
   }
   if (widget.container === "tiles") {
-    return <Section title={widget.title ?? ""}>{empty ?? <Tiles>{widget.items.map((item, index) => <Tile key={index} label={item.label || "--"} value={<><StatusDot state={item.state ?? "unavailable"} /> {item.value}</>} tone={tone_of(item.state)} />)}</Tiles>}</Section>;
+    return <Section title={widget.title ?? ""}>{empty ?? <Tiles>{widget.items.map((item, index) => <Tile key={index} label={item.label || "--"} value={<><StatusDot state={item.state ?? "unavailable"} />{item.value}</>} tone={tone_of(item.state)} />)}</Tiles>}</Section>;
   }
   if (widget.container === "chips") {
     return empty ?? <Chips>{widget.items.map((item, index) => <Chip key={index} color={item.state ? status_color(item.state) : undefined}>{item.label ? `${item.label}: ${item.value}` : item.value}</Chip>)}</Chips>;

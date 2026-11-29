@@ -49,7 +49,7 @@ function FleetSections({ fleet }: { fleet: FleetView }) {
       <div className="host-tiles">
         {fleet.hosts.map((host) => (
           <a key={host.id} className={`tile host-tile tile-${tone_of(host.state)}`} href={link(["monitor", host.id])}>
-            <span className="tile-label"><StatusDot state={host.state} /> {host.name}</span>
+            <span className="tile-label"><StatusDot state={host.state} />{host.name}</span>
             <span className="muted small">{host.caption}</span>
             <span className="share-bar" aria-hidden="true">
               {HOST_ORDER.filter((name) => host.counts[name]).map((name) => <span key={name} className="share-part" style={{ flexGrow: host.counts[name], background: name === "unavailable" ? TRACK_COLOR : status_color(name) }} />)}
@@ -74,7 +74,7 @@ function FleetSections({ fleet }: { fleet: FleetView }) {
       )}
       {fleet.deploys && (
         <Section title="NixOS deployments">
-          <Tiles>{fleet.deploys.map((tile) => <Tile key={tile.id} label={tile.name} value={<><StatusDot state={tile.state} /> {tile.caption}</>} tone={tone_of(tile.state)} href={link(["monitor", tile.id])} />)}</Tiles>
+          <Tiles>{fleet.deploys.map((tile) => <Tile key={tile.id} label={tile.name} value={<><StatusDot state={tile.state} />{tile.caption}</>} tone={tone_of(tile.state)} href={link(["monitor", tile.id])} />)}</Tiles>
         </Section>
       )}
       {fleet.findings && (
@@ -112,7 +112,7 @@ function MonitorCharts({ view, filter, on_filter }: { view: OverviewView; filter
         <div className="button-row" role="group" aria-label="Filter by status">
           {STATUS_ORDER.map((name) => (
             <button key={name} type="button" className="flat" aria-pressed={filter.field === "status" && filter.value === name} onClick={() => on_filter("status", name)}>
-              <StatusDot state={name} /> {capitalize(name)} {view.status_counts[name] ?? 0}
+              <StatusDot state={name} />{capitalize(name)} {view.status_counts[name] ?? 0}
             </button>
           ))}
         </div>
