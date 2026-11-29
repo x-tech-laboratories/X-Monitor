@@ -1,7 +1,10 @@
 // The sidebar: the fixed views, then the monitor tree with live status dots, its expand, collapse, expand-failed and
 // accordion tools, and the open branches kept on the server so they survive a reload.
 
+import { ButtonGroup } from "@x-tech-laboratories/x-app/web/react/controls";
+import { Icon, WarningIcon } from "@x-tech-laboratories/x-app/web/react/icons";
 import { Tree, type TreeItem } from "@x-tech-laboratories/x-app/web/react/tree";
+import { ChevronsDownUp, ChevronsUpDown, ListCollapse } from "lucide-react";
 import { link } from "@x-tech-laboratories/x-app/web/router";
 import { useEffect, useState } from "react";
 
@@ -89,12 +92,12 @@ export function MonitorTree({ nodes, settings, monitor_id, on_settings }: { node
     <div className="monitor-tree">
       <div className="tree-tools">
         <span className="tile-label">Monitors</span>
-        <span className="button-row">
-          <button type="button" className="flat" title="Expand all" onClick={() => keep(branch_ids(nodes))}>Expand all</button>
-          <button type="button" className="flat" title="Collapse all" onClick={() => keep([])}>Collapse all</button>
-          <button type="button" className="flat" title="Expand failed" onClick={() => keep(failed_branch_ids(nodes))}>Expand failed</button>
-          <button type="button" className={accordion ? "flat active" : "flat"} aria-pressed={accordion} title="Accordion mode" onClick={() => { set_accordion(!accordion); on_settings({ accordion: !accordion }); }}>Accordion mode</button>
-        </span>
+        <ButtonGroup label="Fold the tree">
+          <button type="button" aria-label="Expand all" title="Expand all" onClick={() => keep(branch_ids(nodes))}><Icon icon={ChevronsUpDown} /></button>
+          <button type="button" aria-label="Collapse all" title="Collapse all" onClick={() => keep([])}><Icon icon={ChevronsDownUp} /></button>
+          <button type="button" aria-label="Expand failed" title="Expand failed" onClick={() => keep(failed_branch_ids(nodes))}><Icon icon={WarningIcon} /></button>
+          <button type="button" aria-label="Accordion mode" title="Accordion mode: opening a branch closes the others" aria-pressed={accordion} onClick={() => { set_accordion(!accordion); on_settings({ accordion: !accordion }); }}><Icon icon={ListCollapse} /></button>
+        </ButtonGroup>
       </div>
       <Tree<TreeRowItem>
         label="Monitors"
@@ -107,7 +110,7 @@ export function MonitorTree({ nodes, settings, monitor_id, on_settings }: { node
           set_clicked(item.id);
           location.hash = link(["monitor", item.monitor]);
         }}
-        render_item={(item) => <span className="tree-name"><StatusDot state={item.state} /> {item.label}</span>}
+        render_item={(item) => <span className="tree-name"><StatusDot state={item.state} />{item.label}</span>}
         allow_inside={false}
         can_drop={() => false}
       />

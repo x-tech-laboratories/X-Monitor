@@ -1,7 +1,7 @@
 // The small pieces every view shares: a status's tone, a value marked with its status, the toast after an action,
 // and asking before one runs.
 
-import { Badge, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
+import { Badge, ColorDot, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
 import { ConfirmDialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
@@ -39,8 +39,9 @@ export function StateValue({ text, state }: { text: string; state: string | null
 }
 
 // A dot in a status's colour, such as in the sidebar tree.
+// A status as a dot in its colour, set before a name; X-App's ColorDot, so it keeps its size inline.
 export function StatusDot({ state }: { state: string }) {
-  return <span className="status-dot" style={{ background: status_color(state) }} aria-hidden="true" />;
+  return <ColorDot color={status_color(state)} />;
 }
 
 // ── Outcomes ─────────────────────────────────────────────────────────────────
