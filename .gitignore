@@ -14,5 +14,6 @@ coverage/
 # A development run's data
 dev-data/
 **/x-monitor.db
+**/x-monitor.db-*
 password.hash
 /state/
