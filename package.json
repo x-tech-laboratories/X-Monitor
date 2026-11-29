@@ -33,7 +33,7 @@
     "@fastify/websocket": "^11.3.5",
     "@modelcontextprotocol/server": "^2.4.0",
     "@x-tech-laboratories/halon": "^0.35.0",
-    "@x-tech-laboratories/x-app": "^0.122.0",
+    "@x-tech-laboratories/x-app": "^0.123.0",
     "fastify": "^5.12.7",
     "mqtt": "^5.16.1",
     "nodemailer": "^10.6.1",
