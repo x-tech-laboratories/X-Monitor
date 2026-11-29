@@ -4,7 +4,7 @@
 import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
 import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls";
 import { PageHeading, Section } from "@x-tech-laboratories/x-app/web/react/layout";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { Empty, Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 import { DataTable, type TableColumn } from "@x-tech-laboratories/x-app/web/react/table";
 import { useState } from "react";
 
@@ -113,7 +113,7 @@ export function LogSearch({ monitors, show_host, default_limit }: { monitors: { 
       <form className="search-bar" onSubmit={(event) => { event.preventDefault(); void search(); }}>
         {show_host && monitors.length > 1 && (
           <fieldset className="host-picks">
-            <legend>Hosts</legend>
+            <legend className="field-label">Hosts</legend>
             {monitors.map((monitor) => (
               <label key={monitor.id} className="check">
                 <input type="checkbox" checked={hosts.includes(monitor.id)} onChange={(event) => { const checked = event.currentTarget.checked; set_hosts((before) => (checked ? [...before, monitor.id] : before.filter((id) => id !== monitor.id))); }} />
@@ -130,8 +130,12 @@ export function LogSearch({ monitors, show_host, default_limit }: { monitors: { 
         <Select label="Grouping" options={group_options} value={group} on_change={(value) => { set_group(value); set_collapsed(null); }} />
         <button type="submit" className="accent solid" disabled={busy}>{busy ? "Searching…" : "Search"}</button>
       </form>
-      <p className="muted" role="status">{summary}</p>
-      <DataTable caption="Journal entries" rows={visible} row_key={(row) => row.key} columns={columns} manual_sorting={grouped} />
+      {rows.length === 0
+        ? <div role="status"><Empty title={summary} /></div>
+        : <>
+          <p className="muted" role="status">{summary}</p>
+          <DataTable caption="Journal entries" rows={visible} row_key={(row) => row.key} columns={columns} manual_sorting={grouped} />
+        </>}
     </Section>
   );
 }
@@ -145,7 +149,7 @@ export function LogsView() {
       <PageHeading title="Logs" subtitle="Search every host's journal at once; each search reads the hosts live" />
       <Loaded resource={view}>
         {(found) => (found.monitors.length === 0
-          ? <p className="muted">No journal monitors are configured. Add a monitor of type "journal" for each host to search.</p>
+          ? <Empty title="No journal monitors." hint={'Add a monitor of type "journal" for each host to search.'} />
           : <LogSearch monitors={found.monitors} show_host default_limit={found.default_limit} />)}
       </Loaded>
     </div>
