@@ -8,14 +8,30 @@
 - [x] Add X-Monitor to the website's projects and home pages, and rescore readiness.
 - [x] Update TechNet: flake input `github:x-tech-laboratories/X-Monitor`, `services.x-monitor*` options, hard-coded `vigil`/`vigil-agent` users and sudo rules, persisted `/var/lib/vigil`, and move the old database across.
 
+# TODO — After the move onto X-App
+
+X-Monitor runs on the X-App base app since 2026-11-29; the Python app was removed on 2026-11-11.
+
+- [ ] **Desktop and Android portals.** The standard ships every app on the desktop and Android, and a portal app's
+      apps connect only to a remote server. Waits on X-App's portal desktop (its `docs/TODO.md`); the phone side is
+      `phone: "portal"` in `src/app.ts`, with `capacitor.config.json`, the `android` job and the release. The unmerged
+      `worktree-portal-apps` branch did both before the base app.
+- [ ] **Unchecked index access.** `config/tsconfig.*.json` leave `noUncheckedIndexedAccess` off: about 420 places,
+      mostly in `src/monitors/`, index arrays and records without a check. Turn it on file by file.
+- [ ] **X-App's NixOS module.** `nix/module.nix` is X-Monitor's own, since X-App's runs every app under a dynamic user
+      with a fixed state folder; move onto it once it takes a fixed user, capabilities, a data folder and the app's own
+      options.
+- [ ] **The starting page into X-App.** `src/server/startup.ts` answers every request while the engine loads its
+      saved state; any app whose services start slowly could use it (listed in X-App's `docs/TODO.md`).
+
 # TODO — Schedules and the agent
 
 Borg moved to [X-Backups](https://github.com/x-tech-laboratories/X-Backups) on 2026-11-12, and X-Monitor's
 borg plugin is gone; X-Monitor watches X-Backups through its `/api/health`. These are what remains of
 the backup work that is not about borg.
 
-- [ ] **Start the schedule loop on reload.** `engine.py` spawns `_schedule_loop` only at start-up and
-      only when some monitor already has a schedule; `_apply_reload` never starts it.
+- [ ] **Start the schedule loop on reload.** [engine.ts](src/core/coordination/engine.ts) spawns `schedule_loop`
+      only at start-up and only when some monitor already has a schedule; `apply_reload` never starts it.
 - [ ] **Retry skipped and failed runs** within a window, instead of waiting for the next slot.
 - [ ] **Narrow the agent.** It runs any shell string it is sent; add a per-action allowlist. In TechNet,
       `systemctl start|stop *` is effectively root, and `ProtectHome` is off.
@@ -176,7 +192,7 @@ or hardware controls. All four map cleanly onto the existing
       The roadmap's "Additional export backends" item ([docs/roadmap.md](docs/roadmap.md)) is the
       right shape: an HA-discovery MQTT exporter next to the Prometheus and InfluxDB ones would make
       every X-Monitor monitor a Home Assistant entity without an agent.
-      Done: [mqtt.py](x_monitor/core/exporters/mqtt.py) publishes every monitor with Home Assistant
+      Done: [mqtt.ts](src/server/exporters/mqtt.ts) publishes every monitor with Home Assistant
       discovery.
 
 ### 1e. Raspberry Pi / hardware — decide in or out
@@ -297,7 +313,7 @@ channel instead of shared directly.
 Decided 2026-10-31: the NixOS management functions move to X-Nix, a web app, as borg moved to
 X-Backups. X-Monitor keeps only the job of watching X-Nix itself.
 - [ ] Once X-Nix has ported them (its todo.md, task 1), remove `nixos_upgrade`, `nix_gc`, `attic_push`,
-      the NixOS half of `reboot_required` and `host_control`, `base/nixos_boot.py`, the Fleet view's
+      the NixOS half of `reboot_required` and `host_control`, `base/nixos_boot.ts`, the Fleet view's
       "NixOS deployments" tiles and the NixOS parts of `nix/agent-module.nix`, with their tests and docs.
 - [ ] Add an X-Nix health check, as there is for X-Backups.
 - [x] Every NixOS action, job, schedule, build, push, update and switch is gone from `nixos_upgrade`,
@@ -315,7 +331,7 @@ Raised 2026-10-22 from TechNet: too many transient warnings and failures. A moni
   `warning` or `failed`. Nothing in core waits; only `gpu`'s `timeout_trip` counts in-plugin.
 - **Notifications already debounce, but only notifications.** `notify` takes `after` (problem
   cycles in a row before the first alert) and `for` (how long the problem must last), inherited down
-  the tree ([rules.py](x_monitor/core/notifications/rules.py)). The status shown still flips at once.
+  the tree ([rules.ts](src/server/notifications/rules.ts)). The status shown still flips at once.
 - **TechNet barely uses them.** It sets `notify.for = "1h"` on each host's System Stats group,
   `for = 0` on the OOM monitors, and `defaults.flapping` (4 changes within 1h); everything else
   alerts on the first problem cycle, `after` being 1 by default.

@@ -6,19 +6,21 @@ how the page refreshes.
 
 ## Setup
 
-- `nix develop` gives the pinned toolchain; `npm ci` installs the dependencies.
-- `npm run dev:server` runs the server on `config.example.json` with `password.hash` as the accounts file, restarting
-  on every change, and `npm run dev:web` runs Vite for the page.
-- `npm run build` type-checks and builds the page into `dist/`; `npm start` serves it in production mode.
-- `nix run` runs the packaged `x-monitor`.
+- `nix develop ./nix` gives the pinned toolchain; `npm ci` installs the dependencies.
+- `npm run dev:server` runs the server on `config.example.json` with `dev-data/password.hash` as the accounts file,
+  restarting on every change, and `npm run dev:web` runs Vite for the page.
+- `npm run build` type-checks and builds the page into `out/web/`; `npm start` serves it in production mode.
+- `nix run ./nix` runs the packaged `x-monitor`. The configs are X-App's presets in `config/`.
 - `dev/demo/run.sh` starts the dashboard on a self-contained demo fleet and `dev/demo/shoot.sh` screenshots it; see
   `dev/demo/README.md`.
 
 ## One process, one event loop
 
-X-Monitor runs as one Node process. `serve()` in `src/server/main.ts` builds one `XMonitorEngine` (the Coordination
-Engine, `src/core/coordination/engine.ts`), loads the monitor tree with `setup_modules()`, builds the Fastify app
-(`src/server/app.ts`), starts listening and then calls `engine.run()`. The polling loops and the server share one event
+X-Monitor runs as one Node process on the X-App base app. `src/server/main.ts` is X-App's `run_server(app)`, which
+reads the config, opens the database and the accounts, builds the Fastify server and listens; then it starts
+X-Monitor's services (`monitor_services` in `src/server/services.ts`), which build one `XMonitorEngine` (the
+Coordination Engine, `src/core/coordination/engine.ts`) on the config file, load the monitor tree with
+`setup_modules()` and call `engine.run()`. The polling loops and the server share one event
 loop and the same live `Plugin` instances; there is no IPC between collecting and serving. A page view reads through
 the monitor's `data` (its read-only `PluginDataView`), which reads the same in-memory state the polling loop just wrote.
 
@@ -30,7 +32,7 @@ one exception is a finished job's full log, read from disk when someone opens it
 
 `src/core/` is organized as named engines the Coordination Engine owns and wires together:
 
-- **Settings Engine** (`src/core/settings/`): `ConfigFileManager` loads and types `config.yaml` (`config_schema.ts`)
+- **Settings Engine** (`src/core/settings/`): `ConfigFileManager` loads and types the config file (`config_schema.ts`)
   at startup and on each [config reload](#config-reload); `LogLevels` holds the runtime log levels.
 - **State Engine** (`src/core/state/`): `StateStore` holds the live system of record: current state (statuses,
   snapshots, settings, jobs) whole, and history (metrics, events, log lines, job output) in bounded per-stream buffers
@@ -193,8 +195,9 @@ changed monitor is stopped and a new instance started; its stored history carrie
    agents get their new stream sets, and new loops start.
 4. Notifications are rebuilt when the tree or `notifications:` changed, exporters when `exporters:` changed, and agents
    that run monitors get fresh plans.
-5. Settings read only at startup (`database.path` unless `--db` overrides it, `database.write_batch_seconds`, `memory`,
-   `auth`, `theme`) are compared and reported as restart required.
+5. Settings read only at startup (`database`, `backups_folder`, `plugins_folder`, `session_seconds`,
+   `remembered_seconds`, `write_batch_seconds`, `memory`, `theme`) are compared and reported as restart required. The
+   config's `tokens` are read again (`on_reload`, handing them to the base app's `reread_declared_tokens`).
 
 **Pages follow through the change bus.** A reload that changed the tree increments `engine.monitors_version` and
 publishes a `monitors` change, and every page reloads its views.
@@ -220,7 +223,7 @@ an engine built in a test never takes over the process's signals.
 ## Agent transport
 
 `src/core/connectors/agent_connector.ts` is the server half of the agent link and `src/agent/` the daemon. Both sides
-speak X-Libs' agent protocol (`@x-tech-laboratories/x-libs/agent/*`): the key login, running commands, long runs and
+speak X-App' agent protocol (`@x-tech-laboratories/x-app/agent/*`): the key login, running commands, long runs and
 heartbeats. Everything X-Monitor adds rides as an app message on the same socket, described in
 `src/shared/agent_protocol.ts`: the event streams the agent watches, desktop notifications, sleep holds, and the plan and
 records of an agent that runs its own monitors. The app is `x-monitor` at protocol version 3; an agent speaking another
@@ -236,7 +239,7 @@ has not dialled in fails with an explicit message, the same shape as a refused S
 
 **Login.** The upgrade names the agent's id in the `x-monitor-agent-host` header, the server sends a fresh nonce, and
 the agent signs `x-monitor-agent-v1|<id>|<nonce>` with its ed25519 key; the server checks it against the public key
-`agents:` lists for that id and holds no agent secrets. The X-Libs client refuses a `ws://` URL except to this machine,
+`agents:` lists for that id and holds no agent secrets. The X-App client refuses a `ws://` URL except to this machine,
 so commands and output travel encrypted.
 
 **Concurrency.** Commands are frames multiplexed on one socket, so there is no `MaxSessions` and no semaphore. Each
@@ -330,7 +333,7 @@ lost from memory and disk, and the process on the target has nothing to re-adopt
 ## SQLite: persistence, hydration, retention
 
 SQLite is written much and read once, at startup; every runtime read is served from the store. It runs on `node:sqlite`
-through X-Libs `sql`, in WAL mode with `synchronous = NORMAL`.
+through X-App `sql`, in WAL mode with `synchronous = NORMAL`.
 
 **Writes are batched.** Every write is queued and whatever arrives within `database.write_batch_seconds` (default 1)
 commits as one transaction. Because the store, not the database, is what pages read, a slow disk never makes a read
@@ -339,7 +342,7 @@ after closing every transport, so a clean exit keeps the tail.
 
 **The tables are the Python app's.** Tables, columns, indexes and the local text timestamps match the peewee models, so
 an existing X-Monitor database opens in place: the legacy column renames and every additive migration run on open,
-under X-Libs `migrate` with the owner `x-monitor`. Row ids stay SQLite integers, since these tables are logs that never
+under X-App `migrate` with the owner `x-monitor`. Row ids stay SQLite integers, since these tables are logs that never
 sync between hosts.
 
 **Hydration** (`DatabaseManager.hydrate()`) restores the store at startup: the latest status per monitor, the recent
@@ -374,10 +377,10 @@ database file; `memory:` bounds the buffers. **Memory is bounded by config, not 
 (defaults in `default_buffer_sizes`), and jobs get two more bounds, `jobs_per_plugin` (oldest finished jobs evicted) and
 `finished_job_output` (a finished job's output trimmed to a short tail, its whole log kept on disk).
 
-**State backups.** The state database's backups are X-Libs `sqlite_backups`: `VACUUM INTO` copies in a `backups` folder
-beside the database, taken daily and 14 kept by default, listed and restored under Settings or `/api/state-backups`. A
-restore is staged beside the database and taken in on the next start, before the engine opens it; X-Monitor exits with
-code 75 so its service manager starts it again.
+**State backups.** The state database is the base app's database, so its backups are the base's: `VACUUM INTO` copies
+in `backups_folder`, taken daily and 14 kept by default, listed and restored under Settings or `/api/backups/`. The
+engine writes through its own connection, so before a restore the services stop the engine, which flushes and closes
+it; after it X-Monitor exits with code 75, so its service manager starts it again on the restored file.
 
 ## Page refresh: push, not polling
 
@@ -385,32 +388,35 @@ Pages do not poll the server for changes. Every semantic write on the Database E
 in `src/core/state/changes.ts`, tagged with its kind (`status`, `metric`, `event`, `log`, `job`, `snapshot`, `setting`,
 or `monitors` after a reload) and the monitor it belongs to. An idle system publishes nothing.
 
-The server follows the bus once (`follow_changes` in `src/server/app.ts`) and tells every open page through
-`/api/changes`, an X-Libs `EventStream` of server-sent events. The first change goes out at once and the rest arriving
+The services follow the bus once (`follow_changes` in `src/server/services.ts`) and tell every open page through the
+base app's `/api/events` stream, as named `monitor_changes` events (`context.emit`). The first change goes out at once and the rest arriving
 within `CHANGE_COOLDOWN_SECONDS` (0.5) collapse into one, which keeps latency at zero for an isolated change while
 bounding the rate on a busy system, where one cycle publishes a change per metric, log line and status. Each message
 names the kinds and monitors that changed.
 
-The page follows the stream with X-Libs `follow_changes`, which bumps a watch on each message and after a reconnect.
-Each view loads through X-Libs `use_resource` with `live` (`src/web/api.ts`): it reloads quietly when the watch bumps,
-and every 60 seconds as a backstop for values that age on their own, such as a running job's duration. Every call the
-page makes carries its stream client id, so a change the page made itself is not audited as a script's.
+The page hears them through the base app's `on_event`, which bumps its `data_watch` (`follow_monitor_changes` in
+`src/web/api.ts`); a call that writes bumps it too. Each view loads through X-App `use_resource` with `live`: it reloads
+quietly when the watch bumps, and every 60 seconds as a backstop for values that age on their own, such as a running
+job's duration. A call made from a signed-in browser is the page's own, so it is not audited as a script's.
 
 Reads are lookups over live objects, so there is no cache and no TTL: a read sees what the last collector wrote.
 
 ## The server and its API
 
-`src/server/app.ts` builds the Fastify app. Every call is written once in `src/server/methods.ts` over the engine, and
-four doors open onto the same methods:
+The base app builds the Fastify server; X-Monitor adds its calls and routes. Every call is written once in
+`src/server/methods.ts` over the engine, and three doors open onto the same methods:
 
-- the REST routes scripts have always used (`/api/health`, `/api/monitors`, `/api/events`, poll, actions, push, log
-  levels, config reload);
-- the page's own routes (`/api/sidebar`, `/api/overview`, `/api/monitors/:id/page`, `/run`, `/toggle`, jobs);
-- calls by name at `POST /api/call/:method`, described once in `src/server/api_spec.ts` as an X-Libs `ApiSpec`;
-- the same calls as MCP tools at `/api/mcp` and as an OpenAPI 3.1 document at `/api/openapi.json`.
+- the base app's host table `monitor` (`src/app.ts`), described once in `src/shared/monitor_api.ts` as an X-App
+  `ApiSpec` and answered by `monitor_table` in `src/server/services.ts`: `POST /api/monitor/<call>` for the page and
+  scripts, MCP tools at `/api/mcp` and an OpenAPI 3.1 document at `/api/openapi.json`;
+- the REST routes scripts have always used (`/api/health`, `/api/monitors`, poll, actions, log levels, config reload),
+  the push routes, `/metrics` and the agents' socket, in `src/server/routes.ts` as the app's own routes;
+- the starting page, which answers every request while the engine loads its saved state.
 
 A call named `list_`, `get_` or `search_` only reads and is marked read-only, which is what lets a viewer or a read
-token make it. A refusal is an `ApiError` carrying its status and `{error}` body, answered the same way by every door.
+token make it; `role_needed` names the operator's calls, and a viewer may still make the few that change only its own
+view. A refusal is an `ApiError` carrying its status (`statusCode`) and `{error}` body. A host table call runs with its
+request's viewer (X-App's `current_viewer`), which `caller_now` turns into the audit trail's name.
 
 ## Page views
 
@@ -431,33 +437,31 @@ leading underscore.
 
 ## The page
 
-`src/web/` is a React page built by Vite. `main.tsx` holds the X-Libs `Shell` (top bar, sidebar with the views and the
-monitor tree, theme button, toasts and dialogs), the sign-in form and the hash router: `#/`, `#/monitor/<id>`,
-`#/events`, `#/schedules`, `#/logs`, `#/settings`, `#/account` and, for an admin, `#/users`. `api.ts` names every route
-the page calls, with the shapes the view builders return. Widgets come from X-Libs (`DataTable`, `Tree`, `LineChart`,
+`src/web/` is a React page built by Vite. `main.tsx` is X-App's `render_app`: the base draws the `Shell`, sign-in,
+Your account and Settings, and X-Monitor gives its pages (`#/overview`, `#/events`, `#/schedules`, `#/logs` and
+`#/monitor/<id>`), the monitor tree, the Notifications and System tools and the sidebar's kept width through
+`use_chrome`, and its own Settings sections (notifications, page plugins, system). `api.ts` names every call the page
+makes over the `monitor` host table, with the shapes the view builders return. Widgets come from X-App (`DataTable`, `Tree`, `LineChart`,
 `Donut`, `Meters`, `Strip`, dialogs, badges, controls); `src/web/widgets/` holds the three it lacks: the gauge, the share
 bar and the treemap.
 
-Folder plugins for the page itself are listed under `/plugins` from a `plugins` folder beside the config, loaded by
-X-Libs `load_plugin_modules` and switched on or off in Settings.
+Folder plugins for the page itself come from the config's `plugins_folder`, which the base app serves under
+`/api/plugins`, loaded by X-App `load_plugin_modules` and switched on or off in Settings.
 
 ## Accounts and tokens
 
-Sign-in is X-Libs accounts (`src/server/auth.ts` over `server/account_sign_in` and `server/account_store`): users,
-sessions and page-made tokens live in the state database under `account_*` tables, with the roles `viewer`,
-`operator` and `admin`. `needed()` says what each route takes: reads anyone signed in, other writes an operator,
-writes to state backups an admin. The admins are declared: the accounts file named by `X_MONITOR_PASSWORD_HASH_FILE`
-(`name:hash` lines from `npm run hash-password`) plus config's `auth.username` and password, its name lower-cased.
-`X_MONITOR_OIDC_*` adds single sign-on. With nobody to sign in as, no accounts are mounted and the dashboard and API stay
-open, as they did before any auth was configured; push tokens still work, since the push route checks them itself.
+Sign-in is the base app's accounts (X-App `server/account_sign_in` and `server/account_store`), kept in `accounts.db`
+beside the state database, with X-Monitor's roles `viewer`, `operator` and `admin` (`roles` in `src/app.ts`). The admins
+are the accounts file's, named by `X_MONITOR_PASSWORD_HASH_FILE`, which the server needs to start. `X_MONITOR_OIDC_*`
+adds single sign-on. An older X-Monitor kept the accounts in the state database; the base app moves them out once.
 
-`auth.tokens` stays as declared tokens (`src/server/tokens.ts` over X-Libs `declared_tokens`): `read` signs in as a
-viewer, `control` as an operator, and `push` reaches only the push route. Only a SHA-256 digest of each token is kept;
-the tokens are 256-bit random values, so a fast unsalted hash is enough, and a presented token is compared in constant
-time. A token never opens a browser session. Tokens can also be made per user on Your account.
+The config's `tokens` are the base app's declared tokens (`declared_tokens` in `src/app.ts`): `read` signs in as a
+viewer, `control` as an operator, and `push` signs nothing in and reaches only the push routes, which check it
+themselves (`covers_monitor`). Only a SHA-256 digest of each token is kept, and a presented token is compared in
+constant time. A token never opens a browser session. Tokens can also be made per user on Your account.
 
 **The audit trail.** `acting_client()` names who made a request (the account, `token '<name>'`, or `<user>'s token`).
-The control routes write it into the monitor's events, push heartbeats carry it through `record_push(source)`, and every
+The control calls and routes write it into the monitor's events, push heartbeats carry it through `record_push(source)`, and every
 write made with a token is logged (reads only at debug, since a scraper calls every few seconds).
 
 **Agents are not accounts.** Each `agents:` entry has its own ed25519 public key, which the agent socket checks.
@@ -468,7 +472,7 @@ The page wears Halon (`@x-tech-laboratories/halon`): `halon-tokens.css` is the o
 light and a dark block, and `halon.css` the component rules, where every value is a `var(--token)`. The page imports
 both first, then X-Monitor's own `app.css` and `widgets.css`, which use only tokens. Charts are DOM and SVG painted with
 the same variables, so they follow the scheme with no repaint, and `src/shared/charts.ts` names Halon tokens rather than
-colours. The light, dark or system choice is the X-Libs theme button, kept in the browser.
+colours. The light, dark or system choice is the X-App theme button, kept in the browser.
 
 Text case follows what the text is: headings (table, job panel, events and dialog titles) are sentence case; labels
 (card and chart titles) are capitals; buttons are title case (`Poll Now`, `Shut Down`).
@@ -487,7 +491,7 @@ writes ten metrics and a status goes out as one pass. Everything is marked for p
 Assistant's birth message, and on the optional `interval`. The connection carries a retained last will of `offline` on
 `<base>/status`, and `online` is published retained on connect. Discovery gives one Home Assistant device per target
 and, per monitor, a status `enum` sensor and a `problem` binary sensor, plus a sensor per metric whose unit and device
-class come from the metric name (X-Libs `mqtt_discovery`). Any error ends the session, which reconnects with backoff
+class come from the metric name (X-App `mqtt_discovery`). Any error ends the session, which reconnects with backoff
 from one second to a minute; nothing is queued while disconnected, since the reconnect republishes the current state.
 
 ## The overview's fleet sections
@@ -555,9 +559,9 @@ A monitor's `type` names a class: X-Monitor's own types are in `src/monitors/ind
 monitor uses it. A plugin that outgrows one file becomes a folder (`src/monitors/containers/`).
 
 **Out-of-tree types.** `PluginLoader` (`src/core/coordination/plugin_loader.ts`) owns the type-to-class step. A type
-X-Monitor does not ship is looked up in the `plugin_paths` folders, in order. Each folder holds X-Libs folder plugins
+X-Monitor does not ship is looked up in the `plugin_paths` folders, in order. Each folder holds X-App folder plugins
 (`plugin_folder`): a subfolder whose `package.json` names its server entry under `"x-plugin": {"server": ...}`, loaded
-through an X-Libs plugin host. Its `start(context)` provides `monitor_type` entries keyed by type name with
+through an X-App plugin host. Its `start(context)` provides `monitor_type` entries keyed by type name with
 `context.provide`, and reaches X-Monitor's `Plugin`, `CollectResult` and `command` through the host's services. A
 built-in name wins by default, because silently swapping a shipped plugin is the surprising outcome; an entry with
 `override: true` reverses that, and both cases log a warning. The type name must be an identifier. Each loader imports
@@ -567,7 +571,7 @@ A plugin whose subject is not the host it collects on (`vuln_scan` runs nmap on 
 `display_target`, and the engine labels the monitor with it instead of the transport's target.
 
 `src/monitors/base/plugin_helpers.ts` holds the shared pure helpers: `limit_from`, `level_for`, `floor_level_for`,
-`limits_text`, `StatusAccumulator`, `format_bytes`, and `parse_duration` and `format_duration` from X-Libs `durations`
+`limits_text`, `StatusAccumulator`, `format_bytes`, and `parse_duration` and `format_duration` from X-App `durations`
 (`'1w'`, `'7d'`, `'2h30m'`, `'1d12h'`). `format_bytes` reads its value in GB by default and takes a unit for the rest.
 `text_parsing.ts` reads text as Python's builtins did (`split_lines`, `split_words`, `parse_int`, `parse_float`), and
 formats fixed decimals with ties to even (`format_fixed`), so messages read as they did.
@@ -609,4 +613,4 @@ through `tests/harness.ts`: `make_plugin` constructs a monitor and wires its dat
 and `run_cycle`, `run_requests` and `run_io_cycle` run one cycle through fabricated results and write what it returns,
 so a test reads the store as a page would. The other folders follow the source: `tests/core/`, `tests/server/`,
 `tests/views/` for the page-view builders, `tests/web/`, `tests/agent/` and `tests/integration/`.
-`npx tsc -p tsconfig.server.json --noEmit` and `tsconfig.web.json` type-check each side, and `npx oxlint` lints.
+`npx tsc -b` type-checks every side through `config/tsconfig.<target>.json`, and `npx oxlint` lints.

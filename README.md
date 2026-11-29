@@ -26,44 +26,60 @@ You need Node 24 or newer, and SSH access to the hosts you want to watch (or the
 ```bash
 npm ci
 npm run build
-npm start -- --config config.yaml
+npm run hash-password -- admin admins            # an admin to sign in as, asked for a password
+X_MONITOR_CONFIG=config.example.json X_MONITOR_PASSWORD_HASH_FILE=admins npm start
 ```
 
-Then open <http://localhost:8080>. `config.example.json` is a working config that watches this machine; the config
-may be YAML or JSON. A minimal `config.yaml`:
+Then open <http://localhost:8080> and sign in. `config.example.json` is a working config that watches this machine. A
+minimal one:
 
-```yaml
-database:
-  path: "x-monitor.db"
-
-plugins:
-  - name: "Home"
-    type: "group"
-    children:
-      - name: "Router"
-        type: "uptime"
-        target_host: "192.168.1.1"
-      - name: "Nginx"
-        type: "systemd_service"
-        service_name: "nginx.service"
-        ssh_config:
-          host: "web-01.example.com"
-          user: "x-monitor"
+```json
+{
+  "database": "state/x-monitor.db",
+  "backups_folder": "state/backups",
+  "plugins": [
+    {
+      "name": "Home",
+      "type": "group",
+      "children": [
+        { "name": "Router", "type": "uptime", "target_host": "192.168.1.1" },
+        { "name": "Nginx", "type": "systemd_service", "service_name": "nginx.service", "ssh_config": { "host": "web-01.example.com", "username": "x-monitor" } }
+      ]
+    }
+  ]
+}
 ```
 
-With Nix, `nix run . -- --config config.yaml` runs it, `nix develop` opens a dev shell, and the flake's NixOS modules run the server (`services.x-monitor`) and the agent (`services.x-monitor-agent`). To look around without any hosts, `dev/demo/run.sh --sample` starts the dashboard on a made-up fleet.
+An older YAML `config.yaml` converts with `x-monitor config migrate config.yaml > config.json`; see
+[configuration](docs/configuration.md#from-an-older-configyaml).
 
-## Accounts, API and backups
+With Nix, `nix build ./nix` builds the server, `nix develop ./nix` opens a dev shell, and the flake's NixOS modules
+(`github:x-tech-laboratories/X-Monitor?dir=nix`) run the server (`services.x-monitor`) and the agent
+(`services.x-monitor-agent`). To look around without any hosts, `dev/demo/run.sh --sample` starts the dashboard on a
+made-up fleet.
 
-- **Sign in**: the users in the accounts file named by `X_MONITOR_PASSWORD_HASH_FILE` (written by `npm run hash-password`) and the one in config's `auth.username` and `auth.password` are admins, who add viewers and operators on the Users page. Single sign-on comes from `X_MONITOR_OIDC_*`. With no user anywhere, the dashboard stays open as before.
-- **API**: every call the page makes is served at `/api/call/<name>`, described at `/api/openapi.json` and offered as MCP tools at `/api/mcp`, beside the REST routes scripts already use. A script sends a token made on Your account, or one declared in `auth.tokens` (`x-monitor token new`).
-- **Backups**: the state database is backed up daily beside it in `backups/`, at `/api/state-backups` and on the Settings page. History of edits is left out: the database is a log of readings and events that are never edited, so there are no versions to keep.
+## Built on X-App
+
+X-Monitor runs on the [X-App](https://github.com/x-tech-laboratories/X-App) base app: `src/app.ts` describes it with
+`define_app`, `src/server/main.ts` is `run_server` with X-Monitor's engine as its services, and `src/web/main.tsx` is
+`render_app` with X-Monitor's views as its pages, styled by Halon.
+
+- **Sign in**: everyone signs in. The users in the accounts file named by `X_MONITOR_PASSWORD_HASH_FILE` (written by
+  `npm run hash-password`) are admins, who add viewers and operators under Settings → Users. Single sign-on comes from
+  `X_MONITOR_OIDC_*`.
+- **API**: every call the page makes is served at `/api/monitor/<name>`, described at `/api/openapi.json` and offered as
+  MCP tools at `/api/mcp`, beside the REST routes scripts already use. A script sends a token made on Your account, or
+  one declared in the config's `tokens` (`x-monitor token new`).
+- **Backups**: the state database is backed up daily into `backups_folder`, under Settings → Backups.
+- **Notifications**: the server sends them through the channels in the config's `notifications`, by its own rules.
+- **Plugins**: monitor types from `plugin_paths`, and page plugins from `plugins_folder`, listed under Settings → Plugins.
 
 ## Development
 
-The app is TypeScript on Node 24: a Fastify server (`src/server`), a React page bundled by Vite (`src/web`), the agent
-(`src/agent`), and between them the engine (`src/core`) and the monitor types (`src/monitors`), which the server and the
-agent both run, and `src/shared` for what the page may import too.
+The app is TypeScript on Node 24: the base app's Fastify server (`src/server`), a React page bundled by Vite
+(`src/web`), the agent (`src/agent`), and between them the engine (`src/core`) and the monitor types (`src/monitors`),
+which the server and the agent both run, and `src/shared` for what the page may import too. The configs are in
+`config/` and everything Nix in `nix/`.
 
 ```bash
 npm run dev:server   # the server against config.example.json, restarting on changes
@@ -80,14 +96,21 @@ npm run lint         # oxlint
 - **`src/core` and `src/monitors` beside `src/shared`**: the agent runs the engine and the monitors itself when it
   collects without the server, so that code is shared by the server and the agent but uses Node and must stay out of
   the page; `src/shared` keeps only what the page may import.
+- **A portal app without its portals yet**: X-Monitor's work needs the one server that watches the machines, so it has
+  nothing to sync and leaves sync out (`sync: false`). Its desktop and Android apps, portals onto that server, wait on
+  X-App's portal desktop (in its `docs/TODO.md`); until then it ships on the web only.
 - **Integer row ids**: the metric, status, event, log and job tables are append-only logs that never sync between
   devices, and they open the database the Python X-Monitor wrote in place, so they keep its integer ids rather than
   ids every device can make.
-- **No history of edits**: as above, nothing in the database is ever edited.
-- **Folder plugins run with X-Monitor's full rights**: a monitor type loaded from `plugin_paths` is not sandboxed, so
-  install only plugins you trust.
-- **`dev/demo/shoot.py` is Python**: it is a development helper, not part of the app, and takes Playwright and its
-  browsers from nixpkgs with nothing to install through npm.
+- **No history of edits, items for other apps or import and export**: the database is a log of readings and events
+  that are never edited, and its catalogue is the config file, so there are no versions to keep and nothing to import.
+- **Its own NixOS module**: the server runs as a fixed `x-monitor` user with `CAP_NET_RAW` for ping and its data
+  where the host chooses, and hashes an admin's plain password file at start, which X-App's dynamic-user module does
+  not offer; it builds its package and shell with X-App's Nix lib.
+- **Unchecked index access**: the TypeScript port's plugins index arrays freely, so the configs leave
+  `noUncheckedIndexedAccess` off until they are reworked file by file (TODO.md).
+- **Folder plugins run with X-Monitor's full rights**: a monitor type loaded from `plugin_paths`, or a page plugin from
+  `plugins_folder`, is not sandboxed, so install only plugins you trust.
 
 ## Documentation
 

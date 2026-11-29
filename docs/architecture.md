@@ -23,8 +23,9 @@ monitor.
 
 ## Data flow
 
-1. **Start**: `src/server/main.ts` (the `x-monitor` command) builds one `XMonitorEngine`
-   (`src/core/coordination/engine.ts`), which reads `config.yaml` and builds the monitor tree (`setup_modules()`).
+1. **Start**: `src/server/main.ts` (the `x-monitor` command) runs the X-App base app's server for `src/app.ts`, whose
+   services build one `XMonitorEngine` (`src/core/coordination/engine.ts`), which reads the config file and builds the
+   monitor tree (`setup_modules()`).
    Monitor types resolve through the `PluginLoader`, from X-Monitor's own types in `src/monitors/index.ts` or from
    folder plugins under `plugin_paths`.
 2. **Wiring**: for each monitor the engine builds its `ExecContext` (an agent connection or a pooled SSH connection,
@@ -37,11 +38,11 @@ monitor.
    result at once, outside the polling schedule. An agent with `run_monitors` set runs its host's monitors itself and
    syncs their records back.
 5. **Storage**: the engine writes each `CollectResult` with `db.apply_result(...)` into the in-memory `StateStore`;
-   SQLite (through `node:sqlite` and X-Libs `sql`) is a sink behind it, written in batches and read once at startup.
-6. **Pages**: every write publishes a change on the change bus. The Fastify server tells pages through
-   `/api/changes` (server-sent events), and the page reloads the views it shows. Each view is JSON the server's page-view
+   SQLite (through `node:sqlite` and X-App `sql`) is a sink behind it, written in batches and read once at startup.
+6. **Pages**: every write publishes a change on the change bus. The server tells pages through the base app's
+   `/api/events` (server-sent events), and the page reloads the views it shows. Each view is JSON the server's page-view
    builders (`src/server/views/`) make from the monitors' specs and stored state; the React page (`src/web/`) only draws
-   it, with X-Libs widgets and the Halon theme.
+   it, with X-App widgets and the Halon theme.
 7. **Export**: metrics are exposed to Prometheus (`/metrics`), and optionally pushed to InfluxDB or published over MQTT
    with Home Assistant discovery. Notifications watch the same change bus.
 
@@ -49,21 +50,22 @@ monitor.
 
 ```
 src/
+├── app.ts                  # define_app: X-Monitor's name, port, roles, tokens and the monitor host table
 ├── core/                   # Runs on the server and on an agent that runs monitors
 │   ├── coordination/       # XMonitorEngine, PluginDataView, jobs, schedules, triggers, reload, plugin loader, agent plans
 │   ├── connectors/         # All IO: agent, SSH (ssh2), local, HTTP, DNS, ICMP; request and result types
 │   ├── database/           # DatabaseManager over the store, the SQLite sink, an agent's outbox database
 │   ├── state/              # StateStore, records, the change bus
-│   ├── settings/           # config.yaml loader, schema, runtime log levels
+│   ├── settings/           # config file loader, schema, runtime log levels
 │   └── sync/               # The records an agent syncs to the server
 ├── monitors/               # One module per monitor type, plus base/ (Plugin, SignalPlugin, shared helpers)
-├── server/                 # Fastify: routes, sign-in, tokens, methods, the agent socket
+├── server/                 # The base app's services and routes: the engine, the monitor calls, REST, push, the agent socket
 │   ├── views/              # Page-view builders: a monitor's page, the overview, sidebar, logs, schedules
 │   ├── notifications/      # Notification Engine and channels
 │   └── exporters/          # Prometheus, InfluxDB, MQTT
 ├── shared/                 # Types and pure rules the server and page share: page_view, ui_spec, status, agent_protocol
-├── web/                    # The React page, built by Vite
-└── agent/                  # x-monitor-agent: the X-Libs agent client, watchers, desktop notifications, local engine
+├── web/                    # The React page on the base app's render_app, built by Vite
+└── agent/                  # x-monitor-agent: the X-App agent client, watchers, desktop notifications, local engine
 ```
 
 [develop.md](develop.md) holds the reasoning: the pure-plugin contract, the collection lifecycle, the store and its
@@ -74,12 +76,12 @@ SQLite sink, the page views and the declarative UI spec.
 | Concern       | Technology                                                                        |
 |---------------|-----------------------------------------------------------------------------------|
 | Language      | TypeScript, run directly by Node 24                                               |
-| Server        | Fastify 5                                                                         |
-| Page          | React 19, built by Vite, with X-Libs widgets and the Halon theme                  |
-| Connectivity  | X-Libs agent protocol over WebSocket (agent), ssh2 (SSH), Node's `fetch` and `dns`, the system `ping` |
-| Configuration | YAML or JSON                                                                      |
-| Storage       | In-memory state store, SQLite through `node:sqlite` and X-Libs `sql`               |
-| Accounts      | X-Libs accounts: users, sessions, second factor, tokens, single sign-on           |
+| Server        | Fastify 5, through the X-App base app's `run_server`                              |
+| Page          | React 19, built by Vite, with X-App widgets and the Halon theme                  |
+| Connectivity  | X-App agent protocol over WebSocket (agent), ssh2 (SSH), Node's `fetch` and `dns`, the system `ping` |
+| Configuration | The base app's JSON config, with X-Monitor's keys beside its own                  |
+| Storage       | In-memory state store, SQLite through `node:sqlite` and X-App `sql`               |
+| Accounts      | X-App accounts: users, sessions, second factor, tokens, single sign-on           |
 | Tests         | vitest                                                                            |
 
 ## Design principles

@@ -418,10 +418,10 @@ Resolves the public record against an explicit `resolver` (default `8.8.8.8`) ra
 | Option        | Description                                                                 |
 |---------------|-------------------------------------------------------------------------------|
 | `domain`      | Domain whose public record is kept current *(required, unless supplied by one of the two below)* |
-| `domain_file` | Path to a file containing the domain (keeps the name out of config.yaml)      |
+| `domain_file` | Path to a file containing the domain (keeps the name out of the config)      |
 | `domain_command` | Shell command whose stdout is the domain                                   |
 | `update_url`  | Provider's per-host dynamic update URL, including its own secret token       |
-| `update_url_file` | Path to a file containing the update URL (keeps the token out of config.yaml) |
+| `update_url_file` | Path to a file containing the update URL (keeps the token out of the config) |
 | `update_url_command` | Shell command whose stdout is the update URL                         |
 | `resolver`    | Resolver IP to check the current public record against (default: `8.8.8.8`)  |
 | `record_type` | Record type being kept current (default: `A`)                                |
@@ -1985,7 +1985,7 @@ socket and no session ceiling applies.
 
 ### Out-of-tree plugins
 
-A monitor type X-Monitor does not ship can live in a directory of your own, named under `plugin_paths:` in `config.yaml`. A relative path is taken from the directory `config.yaml` is in.
+A monitor type X-Monitor does not ship can live in a directory of your own, named under `plugin_paths:` in the config. A relative path is taken from the directory `config.yaml` is in.
 
 ```yaml
 plugin_paths:
@@ -1999,7 +1999,7 @@ plugins:
     type: "weather"               # provided by a folder plugin in one of the plugin_paths
 ```
 
-Each `plugin_paths` folder holds X-Libs folder plugins, one per subfolder. A subfolder's `package.json` names its server entry under `"x-plugin"`, and that entry's default export is the plugin: an id, a name, a version and a `start(context)` that provides monitor types by name with `context.provide("monitor_type", <type>, <class>)`. One plugin may provide several types. `context.services` hands it X-Monitor's `Plugin` base class, `CollectResult` and `command`, so its monitors are written the same way as X-Monitor's own: pure `commands()`/`parse()` or `requests()`/`parse_results()` returning a `CollectResult`, with the page described by a `UI_SPEC`.
+Each `plugin_paths` folder holds X-App folder plugins, one per subfolder. A subfolder's `package.json` names its server entry under `"x-plugin"`, and that entry's default export is the plugin: an id, a name, a version and a `start(context)` that provides monitor types by name with `context.provide("monitor_type", <type>, <class>)`. One plugin may provide several types. `context.services` hands it X-Monitor's `Plugin` base class, `CollectResult` and `command`, so its monitors are written the same way as X-Monitor's own: pure `commands()`/`parse()` or `requests()`/`parse_results()` returning a `CollectResult`, with the page described by a `UI_SPEC`.
 
 ```
 /etc/x-monitor/plugins/weather/

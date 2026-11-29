@@ -3,7 +3,7 @@
 The X-Monitor agent is a small daemon that runs on a monitored host, dials **outward** to
 X-Monitor over a WebSocket, and holds that connection open. It needs no inbound port, no
 certificate of its own, and no firewall rule — it reuses the dashboard's port, so a host
-behind NAT works with no extra setup. The agent is written in TypeScript on X-Libs' agent client and speaks
+behind NAT works with no extra setup. The agent is written in TypeScript on X-App' agent client and speaks
 X-Monitor's protocol version 3; an agent from the Python X-Monitor speaks version 2 and is turned away, so upgrade the
 agents together with the server.
 
@@ -47,7 +47,7 @@ plugins:
 | Field   | Description                                                                 |
 |---------|-----------------------------------------------------------------------------|
 | `id`    | Agent identity; a monitor's `agent:` key refers to this                      |
-| `public_key` | The agent's OpenSSH ed25519 public key, one line. It is not secret, so it can sit in a generated or world-readable `config.yaml` |
+| `public_key` | The agent's OpenSSH ed25519 public key, one line. It is not secret, so it can sit in a generated or world-readable config |
 | `host`  | Display label for the target. Optional — defaults to the id                  |
 
 On each connection the agent names its id, X-Monitor sends it a fresh random nonce, and the agent
