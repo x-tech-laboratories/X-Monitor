@@ -6,7 +6,7 @@ import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls
 import { Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { PageHeading, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
 import { PluginSettings, type PluginHost } from "@x-tech-laboratories/x-app/web/react/plugins";
-import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
+import { Empty, Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 import { DataTable } from "@x-tech-laboratories/x-app/web/react/table";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 import { link } from "@x-tech-laboratories/x-app/web/router";
@@ -31,17 +31,20 @@ export function EventsView() {
   return (
     <div className="page">
       <PageHeading title="Events" subtitle="The most recent 500 events from every monitor" />
-      <Section title="" tools={<>
+      <Section title="History" tools={<>
         <Select label="Level" options={EVENT_LEVELS} value={level} on_change={set_level} />
         <SearchBox label="Filter by target" value={target} on_input={set_target} />
         <SearchBox label="Search messages" value={search} on_input={set_search} />
         <SearchBox label="Filter" value={term} on_input={set_term} />
       </>}>
         <Loaded resource={events}>
-          {(found) => (
+          {(found) => {
+            const rows = filter_rows(found, term, ["timestamp", "level", "target", "message"]);
+            if (rows.length === 0) return level || target || search || term ? <Empty title="No events match." /> : <Empty title="No events yet." hint="A monitor records an event when its status changes or its plugin reports one." />;
+            return (
             <DataTable
               caption="Events"
-              rows={filter_rows(found, term, ["timestamp", "level", "target", "message"])}
+              rows={rows}
               row_key={(row) => `${row.timestamp}|${row.target}|${row.message}`}
               columns={[
                 { label: "Time", sort: (row) => row.timestamp, cell: (row) => row.timestamp },
@@ -50,7 +53,8 @@ export function EventsView() {
                 { label: "Message", cell: (row) => <span className="pre-wrap">{row.message}</span> },
               ]}
             />
-          )}
+            );
+          }}
         </Loaded>
       </Section>
     </div>
@@ -62,8 +66,8 @@ export function EventsView() {
 export function SchedulesTable({ rows }: { rows: ScheduleRow[] }) {
   const [term, set_term] = useState("");
   return (
-    <Section title="" tools={<SearchBox label="Filter" value={term} on_input={set_term} />}>
-      <DataTable
+    <Section title="Scheduled actions" tools={rows.length > 0 && <SearchBox label="Filter" value={term} on_input={set_term} />}>
+      {rows.length === 0 ? <Empty title="No scheduled actions." hint="A monitor's action runs on its own once the config gives it a schedule." /> : <DataTable
         caption="Schedules"
         rows={filter_rows(rows, term, ["monitor", "action", "cron", "next", "last", "outcome"])}
         row_key={(row) => row.id}
@@ -77,7 +81,7 @@ export function SchedulesTable({ rows }: { rows: ScheduleRow[] }) {
           // A row that has not run yet leaves the outcome empty.
           { label: "Outcome", cell: (row) => (row.outcome ? <Badge tone={(row.outcome_badge || "none") as Tone} title={row.message}>{row.outcome}</Badge> : null) },
         ]}
-      />
+      />}
     </Section>
   );
 }

@@ -178,6 +178,22 @@ describe("the log search", () => {
   it("says when there is nothing to search", async () => {
     mocked.logs.mockResolvedValue({ monitors: [], default_limit: 500 });
     render(<LogsView />);
-    await waitFor(() => expect(screen.getByText(/No journal monitors are configured/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("No journal monitors.")).toBeTruthy());
+    expect(screen.getByText(/Add a monitor of type "journal"/)).toBeTruthy();
+  });
+
+  it("shows X-App's empty state, not an empty table, until a search finds entries", () => {
+    render(<LogSearch monitors={[{ id: "j1", target: "heimdall.lan" }, { id: "j2", target: "odin.lan" }] as never} show_host default_limit={500} />);
+    expect(screen.getByRole("status").textContent).toContain("Pick filters and press Search");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByText("Hosts").className).toBe("field-label");
+  });
+});
+
+describe("empty lists", () => {
+  it("say there are no scheduled actions instead of drawing an empty table", () => {
+    render(<SchedulesTable rows={[]} />);
+    expect(screen.getByText("No scheduled actions.")).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
