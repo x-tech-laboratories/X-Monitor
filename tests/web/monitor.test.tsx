@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HeaderActionView } from "../../src/shared/page_view.ts";
 import { calls } from "../../src/web/api.ts";
 import { MonitorPage } from "../../src/web/views/monitor.tsx";
-import { Hosted, page_of, reply } from "./page_fixtures.tsx";
+import { body_of, Hosted, page_of, reply } from "./page_fixtures.tsx";
 
 vi.mock("../../src/web/api.ts", async (original) => {
   const actual = await original<typeof import("../../src/web/api.ts")>();
@@ -132,5 +132,25 @@ describe("the header's other buttons", () => {
     draw({ mute: { present: true, maintenance: "Patch night", muted_by: "Site", sending: false } });
     expect((screen.getByRole("button", { name: "Muted by Site" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("button", { name: "In maintenance: Patch night" })).toBeTruthy();
+  });
+});
+
+describe("a group's child panels", () => {
+  const card = (open: boolean) => ({ id: "cpu", label: "CPU", state: "online" as const, open, col_span: 1, height: null, min_width: "20rem", body: open ? body_of([{ type: "section", title: "Cores" }]) : null });
+
+  it("fold open from the panel's head, as X-App's folding Section, and show their body only while open", async () => {
+    mocked.open_child.mockResolvedValue({ open: true });
+    const reload = draw({ body: { ...body_of([]), children: [card(false)] } });
+
+    expect(screen.getByRole("button", { name: "Open" }).getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("Cores")).toBeNull();
+    fireEvent.click(screen.getByRole("heading", { level: 3, name: "CPU" }));
+    await waitFor(() => expect(reload).toHaveBeenCalled());
+    expect(mocked.open_child).toHaveBeenCalledWith("host", "cpu", true);
+
+    cleanup();
+    draw({ body: { ...body_of([]), children: [card(true)] } });
+    expect(screen.getByRole("button", { name: "Fold" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Cores")).toBeTruthy();
   });
 });
