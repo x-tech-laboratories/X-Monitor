@@ -10,7 +10,7 @@
 // io_call that awaits the engine's HTTP connector. A container whose image's RepoDigests lack that digest has an update
 // available; one pinned by digest or running a locally built image is unknown. A registry failure is only logged.
 
-import { partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { partition, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command, type LogEntry, type Result } from "../../core/connectors/types.ts";
 import type { StreamSpec } from "../../shared/agent_protocol.ts";

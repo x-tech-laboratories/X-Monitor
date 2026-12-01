@@ -6,7 +6,7 @@
 // malformed payload, or a missing api_url is unavailable, since no camera was measured. No matching cameras is a
 // warning pointing at the 'cameras' list.
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, http_request, io_action_plan, type ActionOutcome, type ActionPlanResult, type HttpRequest, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

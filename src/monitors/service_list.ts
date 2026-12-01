@@ -4,7 +4,7 @@
 // unit file may be written back. The monitor is online whenever collection succeeds (failed units are surfaced as
 // counts, not escalated), and a systemctl run that could not complete makes it unavailable.
 
-import { parse_int, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { parse_int, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

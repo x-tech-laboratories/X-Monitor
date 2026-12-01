@@ -23,3 +23,10 @@ updates:
     # Revisit once X-App stabilizes and releases slow down.
     cooldown:
       exclude: ["@x-tech-laboratories/*"]
+  # The agent's own package.json, which a host installs: the X-App agent package, ssh2 and yaml.
+  - package-ecosystem: npm
+    directory: /src/agent
+    schedule:
+      interval: weekly
+    cooldown:
+      exclude: ["@x-tech-laboratories/*"]

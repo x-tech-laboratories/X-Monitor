@@ -1,0 +1,15 @@
+{
+  "name": "x-monitor-agent",
+  "private": true,
+  "description": "What the X-Monitor agent installs on each host: the X-App agent package, which also holds the engine helpers it runs its own monitors with, and ssh2 and yaml, so the host gets none of the server's or the pages' dependencies",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@x-tech-laboratories/x-app-agent": "^0.134.0",
+    "ssh2": "^1.17.0",
+    "yaml": "^2.9.1"
+  }
+}

@@ -4,7 +4,7 @@
 // client; optional when a push-scoped API token from auth.tokens covers this monitor), target_host for display. A fresh
 // heartbeat that reported "up" is online; no heartbeat yet, one older than max_age, or a last-reported "down" is failed.
 
-import { parse_float, parse_int } from "@x-tech-laboratories/x-app/python_text";
+import { parse_float, parse_int } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import type { PushablePlugin } from "../core/contracts.ts";

@@ -1,6 +1,6 @@
 // Memory and swap use, read from /proc/meminfo; a sample that could not be read or parsed is unavailable.
 
-import { format_fixed, parse_int, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { format_fixed, parse_int, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of } from "../shared/status.ts";

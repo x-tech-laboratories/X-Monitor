@@ -6,7 +6,7 @@
 import { randomBytes, type KeyObject } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-import { parse_private_key, parse_public_key, sign_challenge, verify_challenge } from "@x-tech-laboratories/x-app/agent/keys";
+import { parse_private_key, parse_public_key, sign_challenge, verify_challenge } from "@x-tech-laboratories/x-app-agent/keys";
 
 import { agent_app } from "../shared/agent_protocol.ts";
 

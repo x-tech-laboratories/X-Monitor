@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { parse as parse_yaml } from "yaml";
 
-import { python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { create_logger_for } from "../logging.ts";
 import { close_matches, python_float, python_int, python_type_name } from "../python.ts";

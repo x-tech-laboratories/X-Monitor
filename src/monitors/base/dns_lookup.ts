@@ -2,7 +2,7 @@
 // (a resolve inside its io_call): the record-type reading, the text each answer is compared as, the message a failed
 // lookup reports, and the resolver and error mapping the DNS connector uses too.
 
-import { python_float_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_float_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { build_resolver, resolve_with, type ResolverLike } from "../../core/connectors/dns_connector.ts";
 import { type DnsAnswer, type DnsQuery, type DnsRecordValue, type DnsResult } from "../../core/connectors/types.ts";

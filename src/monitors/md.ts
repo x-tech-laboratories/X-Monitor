@@ -1,7 +1,7 @@
 // mdadm array health, read from /proc/mdstat. A degraded array is failed and a rebuilding one warning; an unreadable
 // /proc/mdstat or a host with no arrays is unavailable.
 
-import { format_fixed, parse_float, parse_int } from "@x-tech-laboratories/x-app/python_text";
+import { format_fixed, parse_float, parse_int } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { command, CollectResult, type CmdResult, type Command, type LogEntry } from "../core/connectors/types.ts";
 import type { Status } from "../shared/status.ts";

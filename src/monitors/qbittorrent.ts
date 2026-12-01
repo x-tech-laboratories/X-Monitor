@@ -6,7 +6,7 @@
 // stalled_warning are warning (stall counts only apply while at least min_downloading torrents are downloading). An API
 // that did not answer, rejected the credentials, or replied unparseably is unavailable.
 
-import { python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

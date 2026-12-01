@@ -2,7 +2,7 @@
 // same (exit_code, stdout, stderr) triple and maps every failure into it rather than throwing. X-Libs runs each
 // command in its own process group, so a timeout kills everything it started.
 
-import { run_command } from "@x-tech-laboratories/x-app/agent/commands";
+import { run_command } from "@x-tech-laboratories/x-app-agent/commands";
 
 export const DEFAULT_TIMEOUT = 30.0;
 

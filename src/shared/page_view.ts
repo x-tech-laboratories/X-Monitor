@@ -2,7 +2,7 @@
 // monitor's UI_SPEC, custom_view() and readings into these shapes (src/server/views/); the page only draws them, runs
 // the actions they name, and fills each `{row[field]}` from the row a click came from.
 
-import { python_format, python_str } from "@x-tech-laboratories/x-app/python_text";
+import { python_format, python_str } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import type { SortColumn, TableRow } from "@x-tech-laboratories/x-app/web/tables";
 

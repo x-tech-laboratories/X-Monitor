@@ -12,10 +12,8 @@ buildNpmPackage {
 
   # The agent runs X-Monitor's engine and monitors so it can collect on its own, but never the server or the page.
   src = lib.fileset.toSource {
-    root = ../.;
+    root = ../src;
     fileset = lib.fileset.unions [
-      ../package.json
-      ../package-lock.json
       ../src/agent
       ../src/core
       ../src/monitors
@@ -24,8 +22,10 @@ buildNpmPackage {
   };
 
   nodejs = nodejs_24;
-  # Read from package-lock.json, so there is no deps hash to keep in step with it.
-  npmDeps = importNpmLock { npmRoot = ../.; };
+  # The agent has its own package.json in src/agent, on the X-App agent package, ssh2 and yaml, so a host gets none of
+  # the server's or the pages' dependencies. Read from its package-lock.json, so there is no deps hash to keep in step.
+  npmRoot = "agent";
+  npmDeps = importNpmLock { npmRoot = ../src/agent; };
   npmConfigHook = importNpmLock.npmConfigHook;
 
   nativeBuildInputs = [ makeWrapper ];
@@ -37,11 +37,10 @@ buildNpmPackage {
   installPhase = ''
     runHook preInstall
 
-    npm prune --omit=dev --no-save
-
     mkdir -p $out/lib/x-monitor-agent/src
-    cp -r package.json node_modules $out/lib/x-monitor-agent/
-    cp -r src/agent src/core src/monitors src/shared $out/lib/x-monitor-agent/src/
+    cp -r agent/package.json agent/node_modules $out/lib/x-monitor-agent/
+    cp -r agent core monitors shared $out/lib/x-monitor-agent/src/
+    rm -rf $out/lib/x-monitor-agent/src/agent/node_modules
 
     makeWrapper ${lib.getExe nodejs_24} $out/bin/x-monitor-agent \
       --add-flags $out/lib/x-monitor-agent/src/agent/main.ts

@@ -7,7 +7,7 @@
 
 import { createHash } from "node:crypto";
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import type { SyncMessage } from "../connectors/agent_connector.ts";
 import { CollectResult } from "../connectors/types.ts";

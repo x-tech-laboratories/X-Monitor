@@ -6,7 +6,7 @@
 // body_contains_any (at least one). A reply matching every expectation is online, with latency recorded on the http
 // path; anything else is failed, with no warning tier.
 
-import { python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { command, CollectResult, http_request, type CmdResult, type Command, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

@@ -4,7 +4,7 @@
 // online unless warning/threshold (new error entries per poll) are set, warning when the account can only read its own
 // journal, and unavailable when journalctl cannot be run. Config: warning, threshold, max_entries.
 
-import { int_or_null, parse_int, split_lines } from "@x-tech-laboratories/x-app/python_text";
+import { int_or_null, parse_int, split_lines } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command, type LogEntry } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

@@ -12,9 +12,9 @@
 
 import { dirname } from "node:path";
 
-import { watch_config } from "@x-tech-laboratories/x-app/config_watch";
+import { watch_config } from "@x-tech-laboratories/x-app-agent/config_watch";
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { AgentConnection } from "../connectors/agent_connector.ts";
 import type { AgentRegistry } from "../connectors/agent_connector.ts";

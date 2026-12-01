@@ -11,7 +11,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 
-import { ssh_host_options } from "@x-tech-laboratories/x-app/agent/ssh_config";
+import { ssh_host_options } from "@x-tech-laboratories/x-app-agent/ssh_config";
 import type { AgentAuthMethod, ClientChannel, ConnectConfig, PublicKeyAuthMethod } from "ssh2";
 
 import type { PluginConfig } from "../../monitors/base/plugin_helpers.ts";

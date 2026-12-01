@@ -6,7 +6,7 @@
 // when readonly_is_failure is off) because the kernel may have remounted it after an I/O error. A df that produced
 // nothing, or no real filesystems at all, is unavailable.
 
-import { format_fixed, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { format_fixed, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { command, CollectResult, type CmdResult, type Command, type LogEntry } from "../core/connectors/types.ts";
 import { log_level_of, severity, type Status } from "../shared/status.ts";
