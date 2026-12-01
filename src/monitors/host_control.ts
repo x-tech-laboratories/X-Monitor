@@ -4,7 +4,7 @@
 // (ledctl or beep) and identify_device. A control surface rather than a health check: it is online whenever the host
 // answers, and a host lacking one of the tools just shows that control as unavailable.
 
-import { partition, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { partition, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, CONNECT_FAILED, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

@@ -9,7 +9,7 @@
 
 import { createHash } from "node:crypto";
 
-import { python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, http_request, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import { register_formatter } from "../shared/ui_registry.ts";

@@ -7,7 +7,7 @@
 // an API that did not answer, or answered with an error or something unparseable, is unavailable. The local device,
 // which the config lists but the connections map never does, is not an expected device.
 
-import { python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, http_request, type HttpRequest, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import type { Status } from "../shared/status.ts";

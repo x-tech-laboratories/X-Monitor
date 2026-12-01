@@ -1,7 +1,7 @@
 // The ICMP connector: runs a monitor's PingRequest through the system ping and hands back a PingResult; reading the
 // latency out of ping's output stays in the monitor.
 
-import { run_program, type ProgramResult } from "@x-tech-laboratories/x-app/agent/programs";
+import { run_program, type ProgramResult } from "@x-tech-laboratories/x-app-agent/programs";
 
 import { ping_result, type PingRequest, type PingResult } from "./types.ts";
 

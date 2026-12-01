@@ -5,7 +5,7 @@
 // statuses. Config: aggregate, layout (compose individual descendant widgets into the group's own grid) plus the
 // grid_min_width default and the per-child grid_* sizing keys; without a layout it shows one collapsible card per child.
 
-import { int_or_null } from "@x-tech-laboratories/x-app/python_text";
+import { int_or_null } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, type Result } from "../core/connectors/types.ts";
 import { create_logger_for } from "../core/logging.ts";

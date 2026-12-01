@@ -7,7 +7,7 @@
 // machine on a subnet only that host reaches (wake_command overrides how it is sent there). wake_on_down sends one
 // automatically when the host goes down, every wake_retry, up to wake_max_attempts times until the host is seen up.
 
-import { default_broadcast, default_port, magic_packet, remote_send_command, send_wake_packet } from "@x-tech-laboratories/x-app/agent/wake";
+import { default_broadcast, default_port, magic_packet, remote_send_command, send_wake_packet } from "@x-tech-laboratories/x-app-agent/wake";
 
 import { action_plan, CollectResult, io_action_plan, ping_request, type ActionOutcome, type ActionPlanResult, type CmdResult, type PingResult, type Request, type Result } from "../core/connectors/types.ts";
 import { create_logger_for } from "../core/logging.ts";

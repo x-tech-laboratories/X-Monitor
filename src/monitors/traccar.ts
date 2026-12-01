@@ -5,7 +5,7 @@
 // failed; no matching enabled devices is a warning. Transport, auth and payload errors mean nothing was measured, so
 // they are unavailable.
 
-import { python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, http_request, type HttpResult, type Request, type Result } from "../core/connectors/types.ts";
 import type { Status } from "../shared/status.ts";

@@ -3,7 +3,7 @@
 // answer, a query timeout or error, or any answer outside the expected list is failed; a resolving record, matching
 // expected when that is set, is online. This monitor has no warning tier.
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { CollectResult, dns_query, type DnsQuery, type DnsResult, type Request, type Result } from "../core/connectors/types.ts";
 import type { LayoutRow, UISpec } from "../shared/ui_spec.ts";

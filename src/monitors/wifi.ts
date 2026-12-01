@@ -1,6 +1,6 @@
 // WiFi link quality and signal strength, read from /proc/net/wireless.
 
-import { format_fixed, parse_float, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { format_fixed, parse_float, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

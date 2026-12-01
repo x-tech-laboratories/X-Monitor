@@ -5,7 +5,7 @@
 // CPU share ranks against cpu_warning for warning and cpu_threshold for failed, each optional; with neither the monitor
 // only reports. A failed or unparseable collection measured nothing and is unavailable.
 
-import { format_fixed, parse_float, parse_int, round_half_even, split_lines, split_words } from "@x-tech-laboratories/x-app/python_text";
+import { format_fixed, parse_float, parse_int, round_half_even, split_lines, split_words } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { log_level_of, type Status } from "../shared/status.ts";

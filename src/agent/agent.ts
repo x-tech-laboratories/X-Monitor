@@ -7,13 +7,13 @@ import { hostname as system_hostname, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { AppMessage } from "@x-tech-laboratories/x-app/agent/protocol";
-import type { AgentSession } from "@x-tech-laboratories/x-app/agent/session";
-import { shell_runner, type TaskRunner } from "@x-tech-laboratories/x-app/agent/tasks";
-import { start_agent, type RunningAgent } from "@x-tech-laboratories/x-app/agent/client";
-import { Notifier } from "@x-tech-laboratories/x-app/agent/desktop_notify";
-import { IdleInhibitor } from "@x-tech-laboratories/x-app/agent/inhibit";
-import { follow_lines, LineServer } from "@x-tech-laboratories/x-app/agent/local_socket";
+import type { AppMessage } from "@x-tech-laboratories/x-app-agent/protocol";
+import type { AgentSession } from "@x-tech-laboratories/x-app-agent/session";
+import { shell_runner, type TaskRunner } from "@x-tech-laboratories/x-app-agent/tasks";
+import { start_agent, type RunningAgent } from "@x-tech-laboratories/x-app-agent/client";
+import { Notifier } from "@x-tech-laboratories/x-app-agent/desktop_notify";
+import { IdleInhibitor } from "@x-tech-laboratories/x-app-agent/inhibit";
+import { follow_lines, LineServer } from "@x-tech-laboratories/x-app-agent/local_socket";
 
 import { code_version } from "../core/code_version.ts";
 import { create_logger_for } from "../core/logging.ts";

@@ -7,7 +7,7 @@
 // Either block_rate limit may be null to turn that level off, and setting both to 0 or null stops the rate being
 // judged at all: it is then charted but sets neither the status nor the card colour.
 
-import { python_dumps, python_repr } from "@x-tech-laboratories/x-app/python_text";
+import { python_dumps, python_repr } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { action_plan, command, CollectResult, type ActionOutcome, type ActionPlanResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";

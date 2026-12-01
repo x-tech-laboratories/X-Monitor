@@ -7,7 +7,7 @@
 // collecting on demand is X-Nix's job. Config: unit, timer, store, max_age, stale_status, timer_status, warning,
 // threshold (either null to turn that level off), max_generations, max_generation_age.
 
-import { python_dumps } from "@x-tech-laboratories/x-app/python_text";
+import { python_dumps } from "@x-tech-laboratories/x-app-agent/python_text";
 
 import { command, CollectResult, type CmdResult, type Command } from "../core/connectors/types.ts";
 import { shell_quote } from "../core/shell.ts";
