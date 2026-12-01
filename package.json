@@ -32,7 +32,7 @@
     "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.5",
     "@modelcontextprotocol/server": "^2.4.0",
-    "@x-tech-laboratories/halon": "^0.35.1",
+    "@x-tech-laboratories/halon": "^0.35.2",
     "@x-tech-laboratories/x-app": "^0.134.0",
     "@x-tech-laboratories/x-app-agent": "^0.134.0",
     "fastify": "^5.12.7",
