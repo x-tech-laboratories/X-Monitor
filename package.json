@@ -33,7 +33,7 @@
     "@fastify/websocket": "^11.3.8",
     "@modelcontextprotocol/server": "^2.4.0",
     "@x-tech-laboratories/halon": "^0.35.2",
-    "@x-tech-laboratories/x-app": "^0.134.0",
+    "@x-tech-laboratories/x-app": "^0.137.0",
     "@x-tech-laboratories/x-app-agent": "^0.134.0",
     "fastify": "^5.12.7",
     "lucide-react": "^1.85.0",
