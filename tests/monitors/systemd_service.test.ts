@@ -230,13 +230,13 @@ describe.skipIf(spawnSync("bash", ["-c", "true"]).status !== 0)("oneshot state s
   });
 
   it("takes the epoch from the journal when the timestamps are empty", () => {
-    const [tokens, journal_called] = run_state_script(oneshot(), { journal_line: "1788008614.198164 Heimdall systemd[1]: nixos-upgrade.service: Deactivated successfully." });
+    const [tokens, journal_called] = run_state_script(oneshot(), { journal_line: "1788008614.198164 Hearth systemd[1]: nixos-upgrade.service: Deactivated successfully." });
     expect(journal_called).toBe(true);
     expect(tokens).toEqual({ result: "success", exit: "0", epoch: "1788008614", active: "inactive", sub: "dead", source: "journal" });
   });
 
   it("carries the result of a journal failure line", () => {
-    const [tokens] = run_state_script(oneshot(), { journal_line: "1788441135.956421 Heimdall systemd[1]: nixos-upgrade.service: Failed with result 'timeout'." });
+    const [tokens] = run_state_script(oneshot(), { journal_line: "1788441135.956421 Hearth systemd[1]: nixos-upgrade.service: Failed with result 'timeout'." });
     expect(tokens.epoch).toBe("1788441135");
     expect(tokens.result).toBe("timeout");
     expect(tokens.exit).toBe("empty");

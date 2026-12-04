@@ -13,7 +13,7 @@ export const PAGES: Record<string, string> = {
   events: "/#/events",
   schedules: "/#/schedules",
   logs: "/#/logs",
-  journal: "/#/monitor/heimdall-journal",
+  journal: "/#/monitor/hearth-journal",
   group: "/#/monitor/Local%20Services",
   http: "/#/monitor/self-http",
   systemd: "/#/monitor/ws-nginx",

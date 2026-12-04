@@ -42,15 +42,15 @@ describe("encoding", () => {
       metrics: { used_pct: 41.5 }, metadata: { used_pct: "x" }, logs: [["hi", "INFO"]], log_lines: [["boom", "WARNING", "02:09"]],
       status: "failed", snapshot: [{ pid: 1 }], settings: { k: "v" }, timestamp: when,
     });
-    const [kind, payload] = records.encode_result("odin", "disk", "Disk", result);
+    const [kind, payload] = records.encode_result("orbit", "disk", "Disk", result);
     const [target, plugin_id, name, back] = records.decode_result(JSON.parse(JSON.stringify(payload)));
-    expect([kind, target, plugin_id, name]).toEqual([records.RESULT, "odin", "disk", "Disk"]);
+    expect([kind, target, plugin_id, name]).toEqual([records.RESULT, "orbit", "disk", "Disk"]);
     expect(back).toEqual(result);
   });
 
   it("stamps a result without a time when it is recorded", () => {
     const now = new Date(2026, 9, 23, 3, 0);
-    const [, payload] = records.encode_result("odin", "disk", "Disk", new CollectResult({ status: "online" }), now);
+    const [, payload] = records.encode_result("orbit", "disk", "Disk", new CollectResult({ status: "online" }), now);
     expect(payload.ts).toBe("2026-10-23T03:00:00");
     expect(records.decode_result(payload)[3].timestamp).toEqual(now);
   });
@@ -62,8 +62,8 @@ describe("encoding", () => {
 
 describe("outbox", () => {
   it("records every kind of write in order", async () => {
-    agent_db.apply_result("odin", "borg", "Borg", new CollectResult({ status: "online" }));
-    const job_id = agent_db.create_job("borg", "odin", "backup", "borg create");
+    agent_db.apply_result("orbit", "borg", "Borg", new CollectResult({ status: "online" }));
+    const job_id = agent_db.create_job("borg", "orbit", "backup", "borg create");
     agent_db.set_job_pid(job_id, 42);
     agent_db.append_job_output(job_id, ["line"]);
     agent_db.finish_job(job_id, "succeeded", 0);
@@ -73,19 +73,19 @@ describe("outbox", () => {
   });
 
   it("still writes to the agent's own store", () => {
-    agent_db.apply_result("odin", "borg", "Borg", new CollectResult({ metrics: { archives: 3 } }));
+    agent_db.apply_result("orbit", "borg", "Borg", new CollectResult({ metrics: { archives: 3 } }));
     expect(agent_db.store.latest_metric("borg", "archives")?.value).toBe(3);
   });
 
   it("forgets acknowledged records", async () => {
-    for (let value = 0; value < 3; value++) agent_db.apply_result("odin", "p", "P", new CollectResult({ metrics: { v: value } }));
+    for (let value = 0; value < 3; value++) agent_db.apply_result("orbit", "p", "P", new CollectResult({ metrics: { v: value } }));
     const seqs = (await pending()).map(([seq]) => seq);
     agent_db.acknowledge(seqs[1]);
     expect((await pending()).map(([seq]) => seq)).toEqual(seqs.slice(2));
   });
 
   it("reads past a sequence number", async () => {
-    for (let value = 0; value < 3; value++) agent_db.apply_result("odin", "p", "P", new CollectResult({ metrics: { v: value } }));
+    for (let value = 0; value < 3; value++) agent_db.apply_result("orbit", "p", "P", new CollectResult({ metrics: { v: value } }));
     const first = (await pending())[0][0];
     expect(await pending(agent_db, first)).toHaveLength(2);
   });
@@ -93,19 +93,19 @@ describe("outbox", () => {
   it("carries the numbering on after a restart", async () => {
     const path = join(folder, "restart.db");
     const first = agent(path);
-    first.apply_result("odin", "p", "P", new CollectResult({ status: "online" }));
+    first.apply_result("orbit", "p", "P", new CollectResult({ status: "online" }));
     const last = (await pending(first)).at(-1)![0];
     await first.close();
     const second = agent(path);
-    second.apply_result("odin", "p", "P", new CollectResult({ status: "online" }));
+    second.apply_result("orbit", "p", "P", new CollectResult({ status: "online" }));
     expect((await pending(second)).at(-1)![0]).toBe(last + 1);
   });
 
   it("trims the oldest results and keeps job records", async () => {
     const manager = agent(join(folder, "trim.db"), 2);
-    manager.create_job("borg", "odin", "backup", "borg create");
+    manager.create_job("borg", "orbit", "backup", "borg create");
     for (let value = 0; value < 3; value++) {
-      manager.apply_result("odin", "p", "P", new CollectResult({ metrics: { v: value }, timestamp: new Date(Date.now() - (3 - value) * 60_000) }));
+      manager.apply_result("orbit", "p", "P", new CollectResult({ metrics: { v: value }, timestamp: new Date(Date.now() - (3 - value) * 60_000) }));
     }
     await manager.flush();
     expect(manager.trim()).toBe(2);
@@ -115,11 +115,11 @@ describe("outbox", () => {
 
 describe("local connection", () => {
   it("runs a command here", async () => {
-    expect(await new LocalConnection("odin").execute("echo hi; echo err >&2; exit 3")).toEqual([3, "hi", "err"]);
+    expect(await new LocalConnection("orbit").execute("echo hi; echo err >&2; exit 3")).toEqual([3, "hi", "err"]);
   });
 
   it("maps a timeout to the shared failure shape", async () => {
-    const [code, out, error] = await new LocalConnection("odin").execute("sleep 5", 0.2);
+    const [code, out, error] = await new LocalConnection("orbit").execute("sleep 5", 0.2);
     expect([code, out]).toEqual([-1, ""]);
     expect(error).toContain("Timed out");
   });

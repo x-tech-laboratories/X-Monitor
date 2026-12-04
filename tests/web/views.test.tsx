@@ -26,25 +26,25 @@ const OVERVIEW: OverviewView = {
   monitor_count: 2,
   lede: "2 monitors",
   fleet: {
-    hosts: [{ id: "odin", name: "Odin", state: "failed", caption: "2 monitors · 1 failed", counts: { online: 1, failed: 1 } }],
-    reachability: [{ id: "odin-up", host: "Odin", name: "Availability", metric: "up", states: ["online", "failed"], share_text: "50.0% up" }],
+    hosts: [{ id: "orbit", name: "Orbit", state: "failed", caption: "2 monitors · 1 failed", counts: { online: 1, failed: 1 } }],
+    reachability: [{ id: "orbit-up", host: "Orbit", name: "Availability", metric: "up", states: ["online", "failed"], share_text: "50.0% up" }],
     deploys: null,
     findings: null,
   },
   status_counts: { online: 1, info: 0, failed: 1, warning: 0, unavailable: 0 },
   type_tiles: [{ name: "CPU", value: 1, status: "failed", breakdown: "1 failed" }, { name: "UPTIME", value: 1, status: "online", breakdown: "1 online" }],
   monitors: [
-    { id: "odin-cpu", name: "CPU", type: "CPU", host: "odin", status: "Failed", status_key: "failed", status_badge: "bad" },
-    { id: "odin-up", name: "Availability", type: "UPTIME", host: "odin", status: "Online", status_key: "online", status_badge: "good" },
+    { id: "orbit-cpu", name: "CPU", type: "CPU", host: "orbit", status: "Failed", status_key: "failed", status_badge: "bad" },
+    { id: "orbit-up", name: "Availability", type: "UPTIME", host: "orbit", status: "Online", status_key: "online", status_badge: "good" },
   ],
-  recent_metrics: [{ timestamp: "2026-10-21 22:35:13", target: "odin", plugin_id: "odin-cpu", metric_name: "cpu_pct", value: "27.26" }],
-  recent_events: [{ timestamp: "2026-10-21 22:35:13", level: "ERROR", target: "odin", message: "disk full" }],
+  recent_metrics: [{ timestamp: "2026-10-21 22:35:13", target: "orbit", plugin_id: "orbit-cpu", metric_name: "cpu_pct", value: "27.26" }],
+  recent_events: [{ timestamp: "2026-10-21 22:35:13", level: "ERROR", target: "orbit", message: "disk full" }],
 };
 
 describe("the overview", () => {
   it("narrows the monitor table to a clicked status and clears on a second click", () => {
     expect(next_chart_filter(next_chart_filter({ field: null, value: null }, "status", "Failed"), "status", "Failed")).toEqual({ field: null, value: null });
-    expect(filtered_monitors(OVERVIEW.monitors, { field: "type", value: "uptime" }).map((row) => row.id)).toEqual(["odin-up"]);
+    expect(filtered_monitors(OVERVIEW.monitors, { field: "type", value: "uptime" }).map((row) => row.id)).toEqual(["orbit-up"]);
   });
 
   it("shows the hosts, strips, charts, monitors and recent activity", () => {
@@ -134,8 +134,8 @@ describe("the monitor tree", () => {
 
 describe("the schedules table", () => {
   it("lists each schedule with its outcome and links to its monitor", () => {
-    render(<SchedulesTable rows={[{ id: "borg:0", monitor_id: "borg", monitor: "Heimdall › On Disk", action: "Run Backup", cron: "0 */3 * * *", next: "Thu 22 Oct 21:00", last: "Thu 22 Oct 18:00", outcome: "Failed", outcome_badge: "bad", message: "failed" }]} />);
-    expect(screen.getByRole("link", { name: "Heimdall › On Disk" }).getAttribute("href")).toBe("#/monitor/borg");
+    render(<SchedulesTable rows={[{ id: "borg:0", monitor_id: "borg", monitor: "Hearth › On Disk", action: "Run Backup", cron: "0 */3 * * *", next: "Thu 22 Oct 21:00", last: "Thu 22 Oct 18:00", outcome: "Failed", outcome_badge: "bad", message: "failed" }]} />);
+    expect(screen.getByRole("link", { name: "Hearth › On Disk" }).getAttribute("href")).toBe("#/monitor/borg");
     expect(screen.getByText("Failed")).toBeTruthy();
   });
 });
@@ -146,12 +146,12 @@ describe("the log search", () => {
   it("searches every host and lists the entries", async () => {
     mocked.search_logs.mockResolvedValue({
       rows: [
-        { key: "h:1", monitor_id: "h", epoch: 20, time: "t2", host: "heimdall", unit: "nginx.service", priority: 3, priority_name: "err", priority_badge: "bad", message: "disk full" },
-        { key: "r:1", monitor_id: "r", epoch: 10, time: "t1", host: "ragnarok", unit: "nginx.service", priority: 6, priority_name: "info", priority_badge: "", message: "started" },
+        { key: "h:1", monitor_id: "h", epoch: 20, time: "t2", host: "hearth", unit: "nginx.service", priority: 3, priority_name: "err", priority_badge: "bad", message: "disk full" },
+        { key: "r:1", monitor_id: "r", epoch: 10, time: "t1", host: "ridge", unit: "nginx.service", priority: 6, priority_name: "info", priority_badge: "", message: "started" },
       ],
       summary: "2 entries from 2 hosts",
     });
-    render(<LogSearch monitors={[{ id: "h", target: "heimdall" }, { id: "r", target: "ragnarok" }]} show_host default_limit={500} />);
+    render(<LogSearch monitors={[{ id: "h", target: "hearth" }, { id: "r", target: "ridge" }]} show_host default_limit={500} />);
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("2 entries from 2 hosts")).toBeTruthy();
     expect(screen.getByText("disk full")).toBeTruthy();
@@ -159,9 +159,9 @@ describe("the log search", () => {
   });
 
   it("asks for a host when none is ticked", async () => {
-    render(<LogSearch monitors={[{ id: "h", target: "heimdall" }, { id: "r", target: "ragnarok" }]} show_host default_limit={500} />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "heimdall" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "ragnarok" }));
+    render(<LogSearch monitors={[{ id: "h", target: "hearth" }, { id: "r", target: "ridge" }]} show_host default_limit={500} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "hearth" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "ridge" }));
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("Pick at least one host")).toBeTruthy();
     expect(mocked.search_logs).not.toHaveBeenCalled();
@@ -183,7 +183,7 @@ describe("the log search", () => {
   });
 
   it("shows X-App's empty state, not an empty table, until a search finds entries", () => {
-    render(<LogSearch monitors={[{ id: "j1", target: "heimdall.lan" }, { id: "j2", target: "odin.lan" }] as never} show_host default_limit={500} />);
+    render(<LogSearch monitors={[{ id: "j1", target: "hearth.lan" }, { id: "j2", target: "orbit.lan" }] as never} show_host default_limit={500} />);
     expect(screen.getByRole("status").textContent).toContain("Pick filters and press Search");
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.getByText("Hosts").className).toBe("field-label");

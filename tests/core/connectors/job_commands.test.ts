@@ -147,11 +147,11 @@ describe("metric scoping", () => {
   it("keeps the metrics and log lines of two monitors sharing a name apart", () => {
     const db = new DatabaseManager();
     const line: [string, string, string] = ["Started nixos-upgrade.service", "INFO", "2026-01-01T00:00:00"];
-    db.apply_result("h", "odin-borgmatic-on-disk", "On Disk", new CollectResult({ metrics: { last_backup_epoch: 111 }, log_lines: [line] }));
-    db.apply_result("h", "heimdall-borgmatic-on-disk", "On Disk", new CollectResult({ metrics: { last_backup_epoch: 222, archive_count: 9 }, log_lines: [line] }));
-    expect(db.latest_metric("odin-borgmatic-on-disk", "last_backup_epoch")?.value).toBe(111);
-    expect(db.latest_metric("heimdall-borgmatic-on-disk", "last_backup_epoch")?.value).toBe(222);
-    expect(db.latest_metric("odin-borgmatic-on-disk", "archive_count")).toBeNull();
-    expect(new Set(db.store.log_lines.get("h")!.items.map((record) => record.plugin_id))).toEqual(new Set(["odin-borgmatic-on-disk", "heimdall-borgmatic-on-disk"]));
+    db.apply_result("h", "orbit-borgmatic-on-disk", "On Disk", new CollectResult({ metrics: { last_backup_epoch: 111 }, log_lines: [line] }));
+    db.apply_result("h", "hearth-borgmatic-on-disk", "On Disk", new CollectResult({ metrics: { last_backup_epoch: 222, archive_count: 9 }, log_lines: [line] }));
+    expect(db.latest_metric("orbit-borgmatic-on-disk", "last_backup_epoch")?.value).toBe(111);
+    expect(db.latest_metric("hearth-borgmatic-on-disk", "last_backup_epoch")?.value).toBe(222);
+    expect(db.latest_metric("orbit-borgmatic-on-disk", "archive_count")).toBeNull();
+    expect(new Set(db.store.log_lines.get("h")!.items.map((record) => record.plugin_id))).toEqual(new Set(["orbit-borgmatic-on-disk", "hearth-borgmatic-on-disk"]));
   });
 });

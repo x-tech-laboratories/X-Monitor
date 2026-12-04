@@ -1,6 +1,6 @@
 # X-Monitor Configuration Sample
 #
-# This is a minimal example. A full deployment (the TechNet homelab) is defined
+# This is a minimal example. A full deployment (a homelab) is defined
 # declaratively in NixOS via services.x-monitor — see that module for a complete,
 # real-world plugin tree.
 #

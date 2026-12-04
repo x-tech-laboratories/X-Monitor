@@ -595,7 +595,7 @@ card, tables, charts and events page.
 **One signal per monitor, grouped in config.** A host's page is assembled by a `group` (per host, then per domain), not
 by one plugin collecting seven things. That costs one round trip per monitor instead of one per host, which over a
 persistent socket is cheap, and buys per-signal status, interval and history, and cells a group layout can address one
-at a time (`ragnarok-cpu.cpu_chart`). Signals with different costs therefore get different intervals: `smart` runs
+at a time (`ridge-cpu.cpu_chart`). Signals with different costs therefore get different intervals: `smart` runs
 hourly and `cpu` every minute because they are separate monitors on separate loops.
 
 The same holds for things a user names and acts on one at a time. `systemd_service`, `service_list`, `containers`, `vms`

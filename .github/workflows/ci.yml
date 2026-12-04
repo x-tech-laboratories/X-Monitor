@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: x-tech-laboratories/X-App/.github/actions/app-ci@main
 
-  # Builds the server and the agent TechNet deploys, so a dependency bump that breaks either fails here.
+  # Builds the deployed server and agent, so a dependency bump that breaks either fails here.
   nix:
     runs-on: ubuntu-latest
     steps:

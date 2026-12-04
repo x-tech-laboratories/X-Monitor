@@ -17,7 +17,7 @@ const ok = (payload: unknown): HttpResult => http_result(200, JSON.stringify(pay
 
 const default_config = {
   folders: [{ id: "docs" }, { id: "photos" }] as Record<string, unknown>[],
-  devices: [{ deviceID: "DEV1", name: "Odin" }, { deviceID: "DEV2", name: "Thor" }] as Record<string, unknown>[],
+  devices: [{ deviceID: "DEV1", name: "Orbit" }, { deviceID: "DEV2", name: "Tide" }] as Record<string, unknown>[],
 };
 
 function folder_status({ state = "idle", need_files = 0, need_bytes = 0, pull_errors = 0, invalid = "" } = {}): Record<string, unknown> {
@@ -116,7 +116,7 @@ describe("collection", () => {
 
   it("does not expect the local device", () => {
     const plugin = syncthing();
-    const config = { ...default_config, devices: [...default_config.devices, { deviceID: "SELF", name: "Heimdall" }] };
+    const config = { ...default_config, devices: [...default_config.devices, { deviceID: "SELF", name: "Hearth" }] };
     collect_twice(plugin, { config });
     expect(latest_status(plugin)).toBe("online");
     expect(latest_metric(plugin, "devices_expected")).toBe(2);

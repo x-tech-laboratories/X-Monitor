@@ -401,7 +401,7 @@ Runs in the X-Monitor server through Node's DNS resolver rather than over SSH: t
 - name: "Internal DNS"
   id: "internal-dns-check"
   type: "dns_record"
-  domain: "heimdall.technet"
+  domain: "hearth.lan"
   resolver: "10.0.0.1"
   interval: 1m
 ```
@@ -795,11 +795,11 @@ SMART health of every physical disk on a host, via `smartctl`. Classification is
 
 ```yaml
 - name: "SMART"
-  id: "ragnarok-smart"
+  id: "ridge-smart"
   type: "smart"
   interval: 1h
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -823,13 +823,13 @@ ZFS pool state and capacity, via `zpool list`. Every pool's health and used perc
 
 ```yaml
 - name: "ZFS"
-  id: "ragnarok-zfs"
+  id: "ridge-zfs"
   type: "zfs"
   interval: 1h
   warning: 80
   threshold: 90
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -860,13 +860,13 @@ Everything is read through the mountpoint, which needs no privilege — this mon
 
 ```yaml
 - name: "Btrfs"
-  id: "ragnarok-btrfs"
+  id: "ridge-btrfs"
   type: "btrfs"
   interval: 10m
   warning: 90
   threshold: 96
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -887,11 +887,11 @@ Linux software RAID health, read from `/proc/mdstat` — the mdadm sibling of [`
 
 ```yaml
 - name: "RAID"
-  id: "ragnarok-md"
+  id: "ridge-md"
   type: "md"
   interval: 10m
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -911,12 +911,12 @@ Kernel names like `sda` are assigned in the order drives answer at boot, so one 
 
 ```yaml
 - name: "Disk I/O"
-  id: "ragnarok-disk-io"
+  id: "ridge-disk-io"
   type: "disk_io"
   interval: 30s
   device: "/dev/disk/by-id/ata-EXAMPLE_SSD_1TB_1234567890"
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 ---
 
@@ -967,7 +967,7 @@ A single pinned core is usually a stuck or single-threaded process that the over
 
 ```yaml
 - name: "CPU"
-  id: "ragnarok-cpu"
+  id: "ridge-cpu"
   type: "cpu"
   interval: 1m
   warning: 70
@@ -975,7 +975,7 @@ A single pinned core is usually a stuck or single-threaded process that the over
   core_warning: 95       # optional: flag a single pinned core
   core_threshold: 100
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -994,11 +994,11 @@ Memory use from `/proc/meminfo`, reported as the share of total memory that is *
 
 ```yaml
 - name: "Memory"
-  id: "ragnarok-memory"
+  id: "ridge-memory"
   type: "memory"
   interval: 1m
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -1017,13 +1017,13 @@ Load average from `/proc/loadavg`, normalized by core count so 100% means the ho
 
 ```yaml
 - name: "Load"
-  id: "ragnarok-load"
+  id: "ridge-load"
   type: "load"
   interval: 1m
   warning: 70
   threshold: 100
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -1042,11 +1042,11 @@ Every thermal zone under `/sys/class/thermal`. The hottest zone sets the status;
 
 ```yaml
 - name: "Temperature"
-  id: "ragnarok-temperature"
+  id: "ridge-temperature"
   type: "temperature"
   interval: 1m
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -1065,11 +1065,11 @@ Interrupt and context-switch rates, from two `/proc/stat` snapshots a second apa
 
 ```yaml
 - name: "Interrupts"
-  id: "ragnarok-interrupts"
+  id: "ridge-interrupts"
   type: "interrupts"
   interval: 1m
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -1116,12 +1116,12 @@ Only the utilization, VRAM and temperature readings count against the thresholds
 
 ```yaml
 - name: "GPU"
-  id: "odin-gpu"
+  id: "orbit-gpu"
   type: "gpu"
   interval: 1m
   temp_threshold: 88
   ssh_config:
-    host: "odin.example.com"
+    host: "orbit.example.com"
 ```
 
 ---
@@ -1142,12 +1142,12 @@ On an agent-backed host the monitor also follows the kernel journal, so a kill i
 
 ```yaml
 - name: "OOM Kills"
-  id: "ragnarok-oom"
+  id: "ridge-oom"
   type: "oom"
   interval: 1m
   alert_for: 3
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 ---
 
@@ -1166,15 +1166,15 @@ Monitors running processes over SSH via `ps`, shown as a tree: each process sits
 **Metrics**: `process_count`, `top_cpu_pct`
 
 ```yaml
-- name: "Heimdall Processes"
-  id: "heimdall-processes"
+- name: "Hearth Processes"
+  id: "hearth-processes"
   type: "processes"
   interval: 30s
   max_processes: 20
   cpu_warning: 80
   cpu_threshold: 95
   ssh_config:
-    host: "heimdall.example.com"
+    host: "hearth.example.com"
 ```
 
 ---
@@ -1192,11 +1192,11 @@ Network interface throughput, from two `/proc/net/dev` samples a second apart. W
 
 ```yaml
 - name: "Throughput"
-  id: "ragnarok-throughput"
+  id: "ridge-throughput"
   type: "throughput"
   interval: 30s
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -1214,12 +1214,12 @@ TCP connection counts by state, read from `/proc/net/tcp`. The limit applies to 
 
 ```yaml
 - name: "Connections"
-  id: "ragnarok-connections"
+  id: "ridge-connections"
   type: "connections"
   interval: 1m
   warning: 500
   ssh_config:
-    host: "ragnarok.example.com"
+    host: "ridge.example.com"
 ```
 
 ---
@@ -1239,13 +1239,13 @@ WiFi link quality and signal strength from `/proc/net/wireless`. With no `interf
 
 ```yaml
 - name: "WiFi"
-  id: "odin-wifi"
+  id: "orbit-wifi"
   type: "wifi"
   interval: 1m
   quality_warning: 40
   quality_threshold: 20
   ssh_config:
-    host: "odin.example.com"
+    host: "orbit.example.com"
 ```
 ---
 
@@ -1268,11 +1268,11 @@ Battery charge, whether the device is on external power, and how worn the batter
 
 ```yaml
 - name: "Power"
-  id: "odin-power"
+  id: "orbit-power"
   type: "power"
   interval: 1m
   ssh_config:
-    host: "odin.example.com"
+    host: "orbit.example.com"
 ```
 ---
 
@@ -1771,9 +1771,9 @@ A `best` or `quorum` group's verdict is news of its own, so it notifies like any
   aggregate: {quorum: 2}
   notify: {on: [failed, warning]}
   children:
-    - {name: "DNS Heimdall", type: "dns_record", domain: "example.org", resolver: "10.0.0.2", notify: false}
-    - {name: "DNS Odin",     type: "dns_record", domain: "example.org", resolver: "10.0.0.3", notify: false}
-    - {name: "DNS Thor",     type: "dns_record", domain: "example.org", resolver: "10.0.0.4", notify: false}
+    - {name: "DNS Hearth", type: "dns_record", domain: "example.org", resolver: "10.0.0.2", notify: false}
+    - {name: "DNS Orbit",     type: "dns_record", domain: "example.org", resolver: "10.0.0.3", notify: false}
+    - {name: "DNS Tide",     type: "dns_record", domain: "example.org", resolver: "10.0.0.4", notify: false}
 ```
 
 #### Card mode (default)
@@ -1790,7 +1790,7 @@ Each child is a collapsible card. Expansion state is preserved across page refre
 - name: "System Stats"
   type: "group"
   children:
-    - name: "Ragnarok System"
+    - name: "Ridge System"
       type: "group"
       children:
         - name: "CPU"
@@ -1829,40 +1829,40 @@ Widgets a layout does not name are never built, so a composite page costs only w
   type: "group"
   layout:
     # One row: both hosts' status, then both CPU cards side by side.
-    - - "ragnarok.status"
-      - "heimdall.status"
-      - widget: "ragnarok-cpu.cpu_card"
-        title: "RAGNAROK CPU"
-      - widget: "heimdall-cpu.cpu_card"
-        title: "HEIMDALL CPU"
+    - - "ridge.status"
+      - "hearth.status"
+      - widget: "ridge-cpu.cpu_card"
+        title: "RIDGE CPU"
+      - widget: "hearth-cpu.cpu_card"
+        title: "HEARTH CPU"
     # One row: the two CPU charts, each half the width.
-    - - widget: "ragnarok-cpu.cpu_chart"
+    - - widget: "ridge-cpu.cpu_chart"
         height: "300px"
-      - widget: "heimdall-cpu.cpu_chart"
+      - widget: "hearth-cpu.cpu_chart"
         height: "300px"
     # One row: a wide table beside a narrow card.
-    - - widget: "ragnarok-procs.table"
+    - - widget: "ridge-procs.table"
         flex: 3
-      - "ragnarok-procs.count_card"
+      - "ridge-procs.count_card"
     # A monitor with a hand-written UI, rendered whole under a heading.
     - - widget: "nginx"
         title: "Nginx"
   children:
-    - name: "Ragnarok"
-      id: "ragnarok"
+    - name: "Ridge"
+      id: "ridge"
       type: "uptime"
-      target_host: "ragnarok.lan"
-    - name: "Ragnarok CPU"
-      id: "ragnarok-cpu"
+      target_host: "ridge.lan"
+    - name: "Ridge CPU"
+      id: "ridge-cpu"
       type: "cpu"
       ssh_config:
-        host: "ragnarok.lan"
+        host: "ridge.lan"
     - name: "Nginx"
       id: "nginx"
       type: "systemd_service"
       service_name: "nginx.service"
       ssh_config:
-        host: "ragnarok.lan"
+        host: "ridge.lan"
 ```
 
 A ref naming a child or widget that does not exist renders nothing and is logged as a warning at startup of the page.
@@ -1921,7 +1921,7 @@ Any other plugin's names are the keys of its `UI_SPEC` `cards`, `charts` and `ta
 
 ```yaml
 # Overrides only: keep the default rows, make the chart taller, hide the logs.
-- name: "Ragnarok CPU"
+- name: "Ridge CPU"
   type: "cpu"
   layout:
     cpu_chart:
@@ -1930,7 +1930,7 @@ Any other plugin's names are the keys of its `UI_SPEC` `cards`, `charts` and `ta
       visible: false
 
 # Full replacement: two stat cards on one row, a double-width chart below.
-- name: "Heimdall Memory"
+- name: "Hearth Memory"
   type: "memory"
   layout:
     - - "host_card"

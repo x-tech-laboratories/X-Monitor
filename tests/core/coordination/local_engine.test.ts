@@ -30,8 +30,8 @@ class Answer extends Probe {
 
 function local_engine(folder = temp_folder()): LocalEngine {
   const plan = join(folder, "plan.yaml");
-  writeFileSync(plan, stringify({ plugins: [{ name: "Answer", id: "answer", type: "answer", command: "echo 42", agent: "odin", interval: 3600 }] }));
-  return new LocalEngine("odin", plan, join(folder, "agent.db"), { builtins: { ...test_builtins, answer: async () => Answer } });
+  writeFileSync(plan, stringify({ plugins: [{ name: "Answer", id: "answer", type: "answer", command: "echo 42", agent: "orbit", interval: 3600 }] }));
+  return new LocalEngine("orbit", plan, join(folder, "agent.db"), { builtins: { ...test_builtins, answer: async () => Answer } });
 }
 
 describe("local engine", () => {
@@ -43,7 +43,7 @@ describe("local engine", () => {
   });
 
   it("still reaches another agent over its socket", () => {
-    expect(local_engine().connectors.agent_connection("thor")).toBeInstanceOf(AgentConnection);
+    expect(local_engine().connectors.agent_connection("tide")).toBeInstanceOf(AgentConnection);
   });
 
   it("collects a cycle locally and records it in the outbox", async () => {

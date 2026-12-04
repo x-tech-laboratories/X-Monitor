@@ -6,7 +6,7 @@
 - [x] Run the full test suite and fix anything the rename broke.
 - [x] Add a "Moving from Vigil" section to the README: new option names, commands, `XMONITOR_*` variables, users, `/var/lib/x-monitor/x-monitor.db`, the `x_monitor_self` type and `x_monitor_*` metrics.
 - [x] Add X-Monitor to the website's projects and home pages, and rescore readiness.
-- [x] Update TechNet: flake input `github:x-tech-laboratories/X-Monitor`, `services.x-monitor*` options, hard-coded `vigil`/`vigil-agent` users and sudo rules, persisted `/var/lib/vigil`, and move the old database across.
+- [x] Update the deployment flake: flake input `github:x-tech-laboratories/X-Monitor`, `services.x-monitor*` options, hard-coded `vigil`/`vigil-agent` users and sudo rules, persisted `/var/lib/vigil`, and move the old database across.
 
 # TODO — After the move onto X-App
 
@@ -33,10 +33,10 @@ the backup work that is not about borg.
 - [ ] **Start the schedule loop on reload.** [engine.ts](src/core/coordination/engine.ts) spawns `schedule_loop`
       only at start-up and only when some monitor already has a schedule; `apply_reload` never starts it.
 - [ ] **Retry skipped and failed runs** within a window, instead of waiting for the next slot.
-- [ ] **Narrow the agent.** It runs any shell string it is sent; add a per-action allowlist. In TechNet,
+- [ ] **Narrow the agent.** It runs any shell string it is sent; add a per-action allowlist. In the deployment,
       `systemctl start|stop *` is effectively root, and `ProtectHome` is off.
 - [ ] **Dead-man check from outside.** Nothing alerts if X-Monitor itself goes silent; for example a
-      timer on Ragnarok that probes the X-Monitor API and notifies on its own.
+      timer on another host that probes the X-Monitor API and notifies on its own.
 
 # TODO — Chart follow-ups
 
@@ -321,7 +321,7 @@ X-Backups. X-Monitor keeps only the job of watching X-Nix itself.
 
 # TODO — Hold a status until consecutive cycles confirm it
 
-Raised 2026-10-22 from TechNet: too many transient warnings and failures. A monitor should turn
+Raised 2026-10-22 from the deployment: too many transient warnings and failures. A monitor should turn
 `warning` or `failed` only after N problem cycles in a row, not on the first one.
 
 ### Findings
@@ -332,10 +332,10 @@ Raised 2026-10-22 from TechNet: too many transient warnings and failures. A moni
 - **Notifications already debounce, but only notifications.** `notify` takes `after` (problem
   cycles in a row before the first alert) and `for` (how long the problem must last), inherited down
   the tree ([rules.ts](src/server/notifications/rules.ts)). The status shown still flips at once.
-- **TechNet barely uses them.** It sets `notify.for = "1h"` on each host's System Stats group,
+- **The deployment barely uses them.** It sets `notify.for = "1h"` on each host's System Stats group,
   `for = 0` on the OOM monitors, and `defaults.flapping` (4 changes within 1h); everything else
   alerts on the first problem cycle, `after` being 1 by default.
-- **No per-monitor transient data yet.** A one-pass week-long scan of `statushistory` on Heimdall
+- **No per-monitor transient data yet.** A one-pass week-long scan of `statushistory` on the server
   (7 GB database) was killed with exit 137; it needs to run one day at a time.
 
 ### Recommendations
@@ -343,7 +343,7 @@ Raised 2026-10-22 from TechNet: too many transient warnings and failures. A moni
 - [ ] **Measure first.** For each monitor over the last week, count problem spells by length in
       cycles, run per day so it fits in memory, read-only as the `x-monitor` user. Spells of 1–2
       cycles are the transients; their share per monitor picks each N.
-- [ ] **Quick win (TechNet only).** Set `notifications.defaults.after = 3` and raise it on the
+- [ ] **Quick win (deployment only).** Set `notifications.defaults.after = 3` and raise it on the
       monitors the scan shows as noisy. Stops blip alerts at once; the dashboard still flickers.
 - [ ] **Core: confirm a status over N cycles.** A `confirm` setting (name to be decided) on any
       monitor or group, inherited like `notify`: a monitor keeps its last confirmed status until N
@@ -351,6 +351,6 @@ Raised 2026-10-22 from TechNet: too many transient warnings and failures. A moni
       fix shows at once), whether `unavailable` counts, what a fresh start reports before N cycles,
       and whether `statushistory` keeps the raw verdict, the confirmed one or both. Pending cycles
       should be visible in the monitor's detail view. Tests first, per `AGENTS.md`.
-- [ ] **TechNet: adopt it.** After the flake update, set `confirm` per group from the scan's data
+- [ ] **Deployment: adopt it.** After the flake update, set `confirm` per group from the scan's data
       (fast 30s–1m monitors want more cycles than hourly ones), and drop `notify.after` where
       `confirm` already covers it.
