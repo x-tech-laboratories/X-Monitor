@@ -95,14 +95,14 @@ describe("opening", () => {
     raw.exec("CREATE TABLE event (id INTEGER PRIMARY KEY, timestamp DATETIME, level VARCHAR, message TEXT, target VARCHAR, source_id VARCHAR)");
     raw.exec("CREATE TABLE statushistory (id INTEGER PRIMARY KEY, timestamp DATETIME, collector_id VARCHAR, state VARCHAR)");
     raw.exec("CREATE TABLE logline (id INTEGER PRIMARY KEY, timestamp DATETIME, target VARCHAR, source VARCHAR, level VARCHAR, message TEXT, dedup_hash VARCHAR UNIQUE)");
-    raw.exec("INSERT INTO metric (target, collector, metric_name, value) VALUES ('h', 'cpu-odin', 'cpu_pct', 12.5)");
+    raw.exec("INSERT INTO metric (target, collector, metric_name, value) VALUES ('h', 'cpu-orbit', 'cpu_pct', 12.5)");
     raw.close();
     const [, persistence] = manager(legacy);
     for (const table of ["metric", "event", "statushistory", "logline"]) {
       const columns = (persistence.database.prepare(`PRAGMA table_info("${table}")`).all() as { name: string }[]).map((row) => row.name);
       expect(columns, table).toContain("plugin_id");
     }
-    expect((persistence.database.prepare("SELECT value FROM metric WHERE plugin_id = 'cpu-odin'").get() as { value: number }).value).toBe(12.5);
+    expect((persistence.database.prepare("SELECT value FROM metric WHERE plugin_id = 'cpu-orbit'").get() as { value: number }).value).toBe(12.5);
   });
 
   it("adds the job columns a database from before detached jobs lacks", () => {

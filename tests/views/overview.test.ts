@@ -184,17 +184,17 @@ describe("the recent tables", () => {
 describe("the events view", () => {
   it("lists recent events and filters them across every column", () => {
     const db = new DatabaseManager();
-    db.insert_event("ERROR", "disk full", "odin");
-    db.insert_event("INFO", "backup done", "thor");
+    db.insert_event("ERROR", "disk full", "orbit");
+    db.insert_event("INFO", "backup done", "tide");
     const { rows } = events_view(db);
     expect(rows).toHaveLength(2);
-    expect(filter_rows(rows, "thor", ["timestamp", "level", "target", "message"]).map((row) => row.target)).toEqual(["thor"]);
+    expect(filter_rows(rows, "tide", ["timestamp", "level", "target", "message"]).map((row) => row.target)).toEqual(["tide"]);
   });
 
   it("passes its level, target and search on", () => {
     const asked: unknown[] = [];
-    events_view({ recent_events: (...args: unknown[]) => { asked.push(args); return []; } }, { level: "ERROR", target: " odin ", search: "" });
-    expect(asked).toEqual([[500, "ERROR", "odin", null]]);
+    events_view({ recent_events: (...args: unknown[]) => { asked.push(args); return []; } }, { level: "ERROR", target: " orbit ", search: "" });
+    expect(asked).toEqual([[500, "ERROR", "orbit", null]]);
   });
 });
 
@@ -209,15 +209,15 @@ function readings(values: Record<string, number>): fleet.LatestMetric {
 }
 
 function roots(): FleetMonitor[] {
-  const heimdall = fm("heimdall", "Heimdall", "group", [
-    fm("heimdall-up", "Availability", "uptime"),
-    fm("heimdall-cpu", "CPU", "cpu"),
-    fm("backups", "Backups", "group", [fm("borgmatic", "Borgmatic", "group", [fm("heimdall-disk", "On Disk", "borg", [], { max_age: 86400 })])]),
-    fm("heimdall-scan", "Vulnerability Scan", "vuln_scan"),
-    fm("heimdall-nixos", "Heimdall", "nixos_upgrade"),
+  const hearth = fm("hearth", "Hearth", "group", [
+    fm("hearth-up", "Availability", "uptime"),
+    fm("hearth-cpu", "CPU", "cpu"),
+    fm("backups", "Backups", "group", [fm("borgmatic", "Borgmatic", "group", [fm("hearth-disk", "On Disk", "borg", [], { max_age: 86400 })])]),
+    fm("hearth-scan", "Vulnerability Scan", "vuln_scan"),
+    fm("hearth-nixos", "Hearth", "nixos_upgrade"),
   ]);
-  const odin = fm("odin", "Odin", "group", [fm("odin-up", "Availability", "uptime"), fm("odin-http", "Web", "http")]);
-  return [heimdall, odin];
+  const orbit = fm("orbit", "Orbit", "group", [fm("orbit-up", "Availability", "uptime"), fm("orbit-http", "Web", "http")]);
+  return [hearth, orbit];
 }
 
 describe("the fleet's roots and leaves", () => {
@@ -227,8 +227,8 @@ describe("the fleet's roots and leaves", () => {
 
   it("carry the groups between each leaf and its root", () => {
     const paths = new Map(fleet.leaves_with_paths(roots()[0]).map(([leaf, path]) => [leaf.id, path]));
-    expect(paths.get("heimdall-disk")).toEqual(["Backups", "Borgmatic"]);
-    expect(paths.get("heimdall-cpu")).toEqual([]);
+    expect(paths.get("hearth-disk")).toEqual(["Backups", "Borgmatic"]);
+    expect(paths.get("hearth-cpu")).toEqual([]);
   });
 
   it("list a leaf held by two groups once", () => {
@@ -249,35 +249,35 @@ describe("the fleet's roots and leaves", () => {
 
 describe("host tiles", () => {
   it("take the worst monitor's state", () => {
-    expect(fleet.build_host_tiles(roots(), { "heimdall-cpu": "warning", "heimdall-up": "failed" })[0].state).toBe("failed");
+    expect(fleet.build_host_tiles(roots(), { "hearth-cpu": "warning", "hearth-up": "failed" })[0].state).toBe("failed");
   });
 
   it("count monitors and name only the trouble", () => {
-    const statuses = Object.fromEntries(["heimdall-up", "heimdall-cpu", "heimdall-disk", "heimdall-scan", "heimdall-nixos"].map((id) => [id, "online"]));
-    statuses["heimdall-cpu"] = "warning";
+    const statuses = Object.fromEntries(["hearth-up", "hearth-cpu", "hearth-disk", "hearth-scan", "hearth-nixos"].map((id) => [id, "online"]));
+    statuses["hearth-cpu"] = "warning";
     expect(fleet.build_host_tiles(roots(), statuses)[0].caption).toBe("5 monitors · 1 warning");
   });
 
   it("count a monitor with no status yet as unavailable", () => {
-    expect(fleet.build_host_tiles(roots(), { "odin-up": "online" })[1].counts).toEqual({ online: 1, info: 0, warning: 0, failed: 0, unavailable: 1 });
+    expect(fleet.build_host_tiles(roots(), { "orbit-up": "online" })[1].counts).toEqual({ online: 1, info: 0, warning: 0, failed: 0, unavailable: 1 });
   });
 });
 
 describe("the other fleet sections", () => {
   it("give every reachability monitor a strip of its up metric", () => {
-    expect(fleet.build_strip_rows(roots()).map((row) => [row.host, row.name, row.metric])).toEqual([["Heimdall", "Availability", "up"], ["Odin", "Availability", "up"], ["Odin", "Web", "probe_ok"]]);
+    expect(fleet.build_strip_rows(roots()).map((row) => [row.host, row.name, row.metric])).toEqual([["Hearth", "Availability", "up"], ["Orbit", "Availability", "up"], ["Orbit", "Web", "probe_ok"]]);
   });
 
   it("show a deployment's generation, sync, reboot and drift", () => {
-    const [tile] = fleet.build_deploy_tiles(roots(), { "heimdall-nixos": "online" }, readings({ "heimdall-nixos/generation": 812, "heimdall-nixos/up_to_date": 1 }));
-    expect([tile.name, tile.state, tile.caption]).toEqual(["Heimdall", "online", "gen 812 · in sync"]);
-    expect(fleet.build_deploy_tiles(roots(), {}, readings({ "heimdall-nixos/reboot_required": 1, "heimdall-nixos/up_to_date": 0 }))[0].caption).toBe("reboot pending · drift");
+    const [tile] = fleet.build_deploy_tiles(roots(), { "hearth-nixos": "online" }, readings({ "hearth-nixos/generation": 812, "hearth-nixos/up_to_date": 1 }));
+    expect([tile.name, tile.state, tile.caption]).toEqual(["Hearth", "online", "gen 812 · in sync"]);
+    expect(fleet.build_deploy_tiles(roots(), {}, readings({ "hearth-nixos/reboot_required": 1, "hearth-nixos/up_to_date": 0 }))[0].caption).toBe("reboot pending · drift");
     expect(fleet.build_deploy_tiles(roots(), {}, readings({}))[0].caption).toBe("not checked yet");
   });
 
   it("split a scan's findings and count its open ports", () => {
-    const [row] = fleet.build_finding_rows(roots(), readings({ "heimdall-scan/vulnerable": 1, "heimdall-scan/suspected": 2, "heimdall-scan/noted": 9, "heimdall-scan/open_ports": 14 }));
-    expect([row.name, row.vulnerable, row.suspected, row.noted]).toEqual(["Heimdall", 1, 2, 9]);
+    const [row] = fleet.build_finding_rows(roots(), readings({ "hearth-scan/vulnerable": 1, "hearth-scan/suspected": 2, "hearth-scan/noted": 9, "hearth-scan/open_ports": 14 }));
+    expect([row.name, row.vulnerable, row.suspected, row.noted]).toEqual(["Hearth", 1, 2, 9]);
     expect(row.text).toBe("1 · 2 · 9 · 14 open ports");
     expect(fleet.build_finding_rows(roots(), readings({}))[0].text).toBe("0 · 0 · 0");
   });
@@ -296,12 +296,12 @@ describe("reading the fleet", () => {
     const db = { ...empty_db, metric_history: (monitor_id: string, metric: string, limit: number) => { asked.push([monitor_id, metric, limit]); return [{ value: 1 }]; } };
     const [, histories] = fleet.read_fleet({ db: db as never }, roots(), new Set(), fleet.build_strip_rows(roots()));
     expect(histories).toEqual([[1], [1], [1]]);
-    expect(asked[2]).toEqual(["odin-http", "probe_ok", STRIP_CELLS]);
+    expect(asked[2]).toEqual(["orbit-http", "probe_ok", STRIP_CELLS]);
   });
 
   it("offers the sections the fleet has monitors for", () => {
     const view = fleet.fleet_view({ plugins: roots(), db: empty_db as never })!;
-    expect(view.hosts.map((host) => host.name)).toEqual(["Heimdall", "Odin"]);
+    expect(view.hosts.map((host) => host.name)).toEqual(["Hearth", "Orbit"]);
     expect(view.reachability).toHaveLength(3);
     expect(view.deploys).toHaveLength(1);
     expect(view.findings).toHaveLength(1);
@@ -323,11 +323,11 @@ const PLAIN = scheduled("cpu", "CPU", []);
 
 describe("the schedules view", () => {
   it("lists one row per scheduled action, soonest first", () => {
-    const host = scheduled("heimdall", "Heimdall", [], [], [BORG]);
+    const host = scheduled("hearth", "Hearth", [], [], [BORG]);
     expect(schedule_rows([PLAIN, FRIGATE, host], () => null, NOW).map((row) => [row.monitor, row.action, row.next])).toEqual([
-      ["Heimdall › On Disk", "Run Backup", "Thu 22 Oct 21:00"],
+      ["Hearth › On Disk", "Run Backup", "Thu 22 Oct 21:00"],
       ["Frigate", "Sync recordings", "Sun 25 Oct 00:00"],
-      ["Heimdall › On Disk", "Check repo (kind: data)", "Sun 15 Nov 04:00"],
+      ["Hearth › On Disk", "Check repo (kind: data)", "Sun 15 Nov 04:00"],
     ]);
   });
 

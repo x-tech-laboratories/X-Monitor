@@ -145,7 +145,7 @@ describe("local notifications", () => {
     const statuses: Record<string, string> = {};
     const engine = { db: { latest_status: (id: string) => statuses[id] }, all_monitors: () => [{ id: "disk", name: "Disk" }] };
     const sent: Record<string, unknown>[] = [];
-    const watcher = new OfflineAlerts({ send: async (frame) => void sent.push(frame) }, () => engine, () => connected.now, "odin");
+    const watcher = new OfflineAlerts({ send: async (frame) => void sent.push(frame) }, () => engine, () => connected.now, "orbit");
     return { watcher, statuses, sent };
   }
 

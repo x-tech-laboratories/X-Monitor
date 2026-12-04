@@ -65,8 +65,8 @@ running them while it cannot reach X-Monitor:
 
 ```yaml
 agents:
-  - id: "odin"
-    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... odin"
+  - id: "orbit"
+    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... orbit"
     run_monitors: true
 ```
 

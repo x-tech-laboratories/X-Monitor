@@ -80,13 +80,13 @@ That lets one tree show the same monitors several ways, each under its own root:
     {
       "name": "By host", "id": "by-host", "type": "group",
       "children": [
-        { "name": "Heimdall", "id": "heimdall", "type": "group", "children": [{ "name": "Availability", "id": "heimdall-up", "type": "uptime", "target_host": "heimdall.lan" }] }
+        { "name": "Hearth", "id": "hearth", "type": "group", "children": [{ "name": "Availability", "id": "hearth-up", "type": "uptime", "target_host": "hearth.lan" }] }
       ]
     },
     {
       "name": "By domain", "id": "by-domain", "type": "group",
       "children": [
-        { "name": "Availability", "id": "availability", "type": "group", "children": [{ "ref": "heimdall-up", "name": "Heimdall" }] }
+        { "name": "Availability", "id": "availability", "type": "group", "children": [{ "ref": "hearth-up", "name": "Hearth" }] }
       ]
     }
   ]

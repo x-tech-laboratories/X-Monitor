@@ -101,7 +101,7 @@ describe("spec with titles", () => {
   };
 
   it("overrides a card title", () => {
-    expect(spec_with_titles(SPEC, { cpu_card: "RAGNAROK CPU" })!.cards!.cpu_card.title).toBe("RAGNAROK CPU");
+    expect(spec_with_titles(SPEC, { cpu_card: "RIDGE CPU" })!.cards!.cpu_card.title).toBe("RIDGE CPU");
   });
 
   it("overrides chart titles", () => {
@@ -111,7 +111,7 @@ describe("spec with titles", () => {
   });
 
   it("leaves the plugin's own spec untouched", () => {
-    spec_with_titles(SPEC, { cpu_card: "RAGNAROK CPU", chart: "A" });
+    spec_with_titles(SPEC, { cpu_card: "RIDGE CPU", chart: "A" });
     expect(SPEC.cards!.cpu_card.title).toBe("CPU");
     expect(SPEC.chart!.title).toBe("CPU HISTORY");
   });

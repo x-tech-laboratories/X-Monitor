@@ -7,44 +7,44 @@ x-ssh: &ssh
     port: 1
 
 plugins:
-  - name: "Heimdall"
+  - name: "Hearth"
     type: "group"
     children:
-      - {name: "Availability", id: "heimdall-up", type: "uptime", target_host: "heimdall.lan", interval: 3}
+      - {name: "Availability", id: "hearth-up", type: "uptime", target_host: "hearth.lan", interval: 3}
       - name: "System"
-        id: "heimdall-system"
+        id: "hearth-system"
         type: "group"
         children:
-          - {name: "CPU", id: "heimdall-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
-          - {name: "Memory", id: "heimdall-memory", type: "memory", warning: 80, threshold: 92, interval: 3, <<: *ssh}
-          - {name: "Load", id: "heimdall-load", type: "load", warning: 80, threshold: 100, interval: 3, <<: *ssh}
-          - {name: "Temperature", id: "heimdall-temp", type: "temperature", warning: 75, threshold: 85, interval: 3, <<: *ssh}
-          - {name: "Throughput", id: "heimdall-net", type: "throughput", interval: 3, <<: *ssh}
-          - {name: "Connections", id: "heimdall-conn", type: "connections", warning: 400, threshold: 800, interval: 3, <<: *ssh}
-          - {name: "Processes", id: "heimdall-procs", type: "processes", cpu_warning: 50, cpu_threshold: 80, interval: 3, <<: *ssh}
-          - {name: "Disk I/O", id: "heimdall-io", type: "disk_io", interval: 3, <<: *ssh}
-          - {name: "/Storage", id: "heimdall-storage", type: "disk_space", path: "/Storage", warning: 85, threshold: 95, interval: 5, <<: *ssh}
-          - {name: "Filesystems", id: "heimdall-fs", type: "filesystems", warning: 85, threshold: 95, interval: 5, <<: *ssh}
-          - {name: "ZFS", id: "heimdall-zfs", type: "zfs", warning: 80, threshold: 90, interval: 5, <<: *ssh}
-          - {name: "SMART", id: "heimdall-smart", type: "smart", interval: 10, <<: *ssh}
-          - {name: "Package Updates", id: "heimdall-updates", type: "package_updates", interval: 10, <<: *ssh}
-          - {name: "Reboot Required", id: "heimdall-reboot", type: "reboot_required", interval: 10, <<: *ssh}
-          - {name: "Interfaces", id: "heimdall-ifaces", type: "interfaces", expect_up: ["eth0"], interval: 10, <<: *ssh}
-          - {name: "Sessions", id: "heimdall-sessions", type: "sessions", allowed_users: ["alice", "bob"], interval: 10, <<: *ssh}
-          - {name: "Journal", id: "heimdall-journal", type: "journal", warning: 3, interval: 10, ssh_config: {host: "heimdall.lan", port: 1}}
+          - {name: "CPU", id: "hearth-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
+          - {name: "Memory", id: "hearth-memory", type: "memory", warning: 80, threshold: 92, interval: 3, <<: *ssh}
+          - {name: "Load", id: "hearth-load", type: "load", warning: 80, threshold: 100, interval: 3, <<: *ssh}
+          - {name: "Temperature", id: "hearth-temp", type: "temperature", warning: 75, threshold: 85, interval: 3, <<: *ssh}
+          - {name: "Throughput", id: "hearth-net", type: "throughput", interval: 3, <<: *ssh}
+          - {name: "Connections", id: "hearth-conn", type: "connections", warning: 400, threshold: 800, interval: 3, <<: *ssh}
+          - {name: "Processes", id: "hearth-procs", type: "processes", cpu_warning: 50, cpu_threshold: 80, interval: 3, <<: *ssh}
+          - {name: "Disk I/O", id: "hearth-io", type: "disk_io", interval: 3, <<: *ssh}
+          - {name: "/Storage", id: "hearth-storage", type: "disk_space", path: "/Storage", warning: 85, threshold: 95, interval: 5, <<: *ssh}
+          - {name: "Filesystems", id: "hearth-fs", type: "filesystems", warning: 85, threshold: 95, interval: 5, <<: *ssh}
+          - {name: "ZFS", id: "hearth-zfs", type: "zfs", warning: 80, threshold: 90, interval: 5, <<: *ssh}
+          - {name: "SMART", id: "hearth-smart", type: "smart", interval: 10, <<: *ssh}
+          - {name: "Package Updates", id: "hearth-updates", type: "package_updates", interval: 10, <<: *ssh}
+          - {name: "Reboot Required", id: "hearth-reboot", type: "reboot_required", interval: 10, <<: *ssh}
+          - {name: "Interfaces", id: "hearth-ifaces", type: "interfaces", expect_up: ["eth0"], interval: 10, <<: *ssh}
+          - {name: "Sessions", id: "hearth-sessions", type: "sessions", allowed_users: ["alice", "bob"], interval: 10, <<: *ssh}
+          - {name: "Journal", id: "hearth-journal", type: "journal", warning: 3, interval: 10, ssh_config: {host: "hearth.lan", port: 1}}
           - name: "Host Control"
-            id: "heimdall-control"
+            id: "hearth-control"
             type: "host_control"
             allow: ["reboot", "shutdown", "suspend", "power_profile", "identify"]
             identify_device: "/dev/sda"
             interval: 10
             <<: *ssh
       - name: "Services"
-        id: "heimdall-services"
+        id: "hearth-services"
         type: "group"
         children:
           - name: "Service Reachability"
-            id: "heimdall-ports"
+            id: "hearth-ports"
             type: "ports"
             interval: 3
             <<: *ssh
@@ -54,48 +54,48 @@ plugins:
               - {name: "Pi-hole", url: "https://pi-hole.lan"}
               - {name: "Jackett", url: "https://jackett.lan"}
               - {name: "Stremio Server", url: "https://stremio-server.lan/heartbeat"}
-          - {name: "Pi-hole", id: "heimdall-pihole", type: "pihole", api_url: "http://127.0.0.1:9", interval: 3, <<: *ssh}
-          - {name: "Unbound", id: "heimdall-unbound", type: "unbound", interval: 5, <<: *ssh}
-          - {name: "Containers", id: "heimdall-containers", type: "containers", interval: 5, <<: *ssh}
-          - {name: "Syncthing", id: "heimdall-syncthing", type: "syncthing", api_url: "http://127.0.0.1:9", api_key: "demo", interval: 3}
-          - {name: "Calibre Web", id: "heimdall-calibre", type: "http", url: "http://127.0.0.1:9/opds", interval: 3}
-      - {name: "Vulnerability Scan", id: "heimdall-scan", type: "vuln_scan", scan_host: "heimdall.lan", interval: 10, <<: *ssh}
+          - {name: "Pi-hole", id: "hearth-pihole", type: "pihole", api_url: "http://127.0.0.1:9", interval: 3, <<: *ssh}
+          - {name: "Unbound", id: "hearth-unbound", type: "unbound", interval: 5, <<: *ssh}
+          - {name: "Containers", id: "hearth-containers", type: "containers", interval: 5, <<: *ssh}
+          - {name: "Syncthing", id: "hearth-syncthing", type: "syncthing", api_url: "http://127.0.0.1:9", api_key: "demo", interval: 3}
+          - {name: "Calibre Web", id: "hearth-calibre", type: "http", url: "http://127.0.0.1:9/opds", interval: 3}
+      - {name: "Vulnerability Scan", id: "hearth-scan", type: "vuln_scan", scan_host: "hearth.lan", interval: 10, <<: *ssh}
 
-  - name: "Ragnarok"
+  - name: "Ridge"
     type: "group"
     children:
-      - {name: "Availability", id: "ragnarok-up", type: "uptime", target_host: "ragnarok.lan", interval: 3}
+      - {name: "Availability", id: "ridge-up", type: "uptime", target_host: "ridge.lan", interval: 3}
       - name: "System"
-        id: "ragnarok-system"
+        id: "ridge-system"
         type: "group"
         children:
-          - {name: "CPU", id: "ragnarok-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
-          - {name: "Memory", id: "ragnarok-memory", type: "memory", warning: 80, threshold: 92, interval: 3, <<: *ssh}
-          - {name: "Temperature", id: "ragnarok-temp", type: "temperature", warning: 75, threshold: 85, interval: 3, <<: *ssh}
-          - {name: "/", id: "ragnarok-root", type: "disk_space", path: "/", warning: 85, threshold: 95, interval: 5, <<: *ssh}
-          - {name: "Journal", id: "ragnarok-journal", type: "journal", interval: 10, ssh_config: {host: "ragnarok.lan", port: 1}}
-      - {name: "Vulnerability Scan", id: "ragnarok-scan", type: "vuln_scan", scan_host: "ragnarok.lan", interval: 10, <<: *ssh}
+          - {name: "CPU", id: "ridge-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
+          - {name: "Memory", id: "ridge-memory", type: "memory", warning: 80, threshold: 92, interval: 3, <<: *ssh}
+          - {name: "Temperature", id: "ridge-temp", type: "temperature", warning: 75, threshold: 85, interval: 3, <<: *ssh}
+          - {name: "/", id: "ridge-root", type: "disk_space", path: "/", warning: 85, threshold: 95, interval: 5, <<: *ssh}
+          - {name: "Journal", id: "ridge-journal", type: "journal", interval: 10, ssh_config: {host: "ridge.lan", port: 1}}
+      - {name: "Vulnerability Scan", id: "ridge-scan", type: "vuln_scan", scan_host: "ridge.lan", interval: 10, <<: *ssh}
 
-  - name: "Odin"
+  - name: "Orbit"
     type: "group"
     children:
-      - {name: "Availability", id: "odin-up", type: "uptime", target_host: "odin.lan", interval: 3}
+      - {name: "Availability", id: "orbit-up", type: "uptime", target_host: "orbit.lan", interval: 3}
       - name: "System"
-        id: "odin-system"
+        id: "orbit-system"
         type: "group"
         children:
-          - {name: "CPU", id: "odin-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
-          - {name: "Memory", id: "odin-memory", type: "memory", warning: 80, threshold: 92, interval: 3, <<: *ssh}
-          - {name: "/", id: "odin-root", type: "disk_space", path: "/", warning: 85, threshold: 95, interval: 5, <<: *ssh}
-          - {name: "Journal", id: "odin-journal", type: "journal", interval: 10, ssh_config: {host: "odin.lan", port: 1}}
-      - {name: "Vulnerability Scan", id: "odin-scan", type: "vuln_scan", scan_host: "odin.lan", interval: 10, <<: *ssh}
+          - {name: "CPU", id: "orbit-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
+          - {name: "Memory", id: "orbit-memory", type: "memory", warning: 80, threshold: 92, interval: 3, <<: *ssh}
+          - {name: "/", id: "orbit-root", type: "disk_space", path: "/", warning: 85, threshold: 95, interval: 5, <<: *ssh}
+          - {name: "Journal", id: "orbit-journal", type: "journal", interval: 10, ssh_config: {host: "orbit.lan", port: 1}}
+      - {name: "Vulnerability Scan", id: "orbit-scan", type: "vuln_scan", scan_host: "orbit.lan", interval: 10, <<: *ssh}
 
-  - name: "Thor"
+  - name: "Tide"
     type: "group"
     children:
-      - {name: "Availability", id: "thor-up", type: "uptime", target_host: "thor.lan", interval: 3}
-      - {name: "CPU", id: "thor-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
-      - {name: "Vulnerability Scan", id: "thor-scan", type: "vuln_scan", scan_host: "thor.lan", interval: 10, <<: *ssh}
+      - {name: "Availability", id: "tide-up", type: "uptime", target_host: "tide.lan", interval: 3}
+      - {name: "CPU", id: "tide-cpu", type: "cpu", warning: 70, threshold: 90, interval: 3, <<: *ssh}
+      - {name: "Vulnerability Scan", id: "tide-scan", type: "vuln_scan", scan_host: "tide.lan", interval: 10, <<: *ssh}
 
   - name: "IoT Sensors"
     type: "group"
@@ -109,7 +109,7 @@ plugins:
   - name: "NixOS Fleet"
     type: "group"
     children:
-      - {name: "Heimdall", id: "nixos-heimdall", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
-      - {name: "Ragnarok", id: "nixos-ragnarok", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
-      - {name: "Odin", id: "nixos-odin", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
-      - {name: "Thor", id: "nixos-thor", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
+      - {name: "Hearth", id: "nixos-hearth", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
+      - {name: "Ridge", id: "nixos-ridge", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
+      - {name: "Orbit", id: "nixos-orbit", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}
+      - {name: "Tide", id: "nixos-tide", type: "nixos_upgrade", flake: "/etc/nixos", interval: 10, <<: *ssh}

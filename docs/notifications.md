@@ -125,7 +125,7 @@ as nightly upgrades or a one-off migration. Times are the X-Monitor server's loc
 notifications:
   maintenance:
     - name: Nightly upgrades
-      monitors: [heimdall-host]      # monitor or group ids; leave out to cover every monitor
+      monitors: [hearth-host]      # monitor or group ids; leave out to cover every monitor
       days: [sun]                    # weekday names; leave out for every day
       from: "03:00"
       to: "05:00"                    # may run past midnight, and then belongs to the day it started

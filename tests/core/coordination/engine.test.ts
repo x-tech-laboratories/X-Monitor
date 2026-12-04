@@ -82,13 +82,13 @@ describe("loading monitors", () => {
 
 describe("ssh defaults", () => {
   it("merges defaults into ssh_config", async () => {
-    const engine = await loaded({ ssh_defaults: { username: "beatlink", key_path: "/run/x-monitor.key" }, plugins: [{ name: "CPU", id: "cpu", type: "cpu", ssh_config: { host: "server.technet" } }] });
-    expect(engine.plugins[0].config.ssh_config).toEqual({ host: "server.technet", username: "beatlink", key_path: "/run/x-monitor.key" });
-    expect(ssh_of(engine, "cpu")).toMatchObject({ host: "server.technet", username: "beatlink", key_path: "/run/x-monitor.key" });
+    const engine = await loaded({ ssh_defaults: { username: "beatlink", key_path: "/run/x-monitor.key" }, plugins: [{ name: "CPU", id: "cpu", type: "cpu", ssh_config: { host: "server.lan" } }] });
+    expect(engine.plugins[0].config.ssh_config).toEqual({ host: "server.lan", username: "beatlink", key_path: "/run/x-monitor.key" });
+    expect(ssh_of(engine, "cpu")).toMatchObject({ host: "server.lan", username: "beatlink", key_path: "/run/x-monitor.key" });
   });
 
   it("lets the monitor's own value win", async () => {
-    const engine = await loaded({ ssh_defaults: { username: "beatlink" }, plugins: [{ name: "CPU", id: "cpu", type: "cpu", ssh_config: { host: "server.technet", username: "root" } }] });
+    const engine = await loaded({ ssh_defaults: { username: "beatlink" }, plugins: [{ name: "CPU", id: "cpu", type: "cpu", ssh_config: { host: "server.lan", username: "root" } }] });
     expect(ssh_of(engine, "cpu").username).toBe("root");
   });
 
@@ -396,36 +396,36 @@ describe("agent events", () => {
 
 describe("hosts held awake", () => {
   it("strips the user and port from a host", () => {
-    expect(bare_host("deploy@Thor.technet")).toBe("thor.technet");
-    expect(bare_host("thor.technet:22")).toBe("thor.technet");
+    expect(bare_host("deploy@Tide.lan")).toBe("tide.lan");
+    expect(bare_host("tide.lan:22")).toBe("tide.lan");
     expect(bare_host("")).toBe("");
   });
 
   it("holds the scanned host awake for a cycle and lets it go", async () => {
     const key = new_agent_key();
-    const engine = built({ agents: ["heimdall", "thor", "odin"].map((name) => ({ id: name, host: `${name}.technet`, public_key: key.public_line })) });
+    const engine = built({ agents: ["hearth", "tide", "orbit"].map((name) => ({ id: name, host: `${name}.lan`, public_key: key.public_line })) });
     engine.ready = true;
-    const sockets = Object.fromEntries(["heimdall", "thor", "odin"].map((name) => [name, connect_agent(engine.connectors.agents, name, key, { caps: ["inhibit"] })]));
-    const plugin = wire(engine, Probe, { id: "thor-vuln-scan", scan_host: "thor.technet", agent: "heimdall" });
+    const sockets = Object.fromEntries(["hearth", "tide", "orbit"].map((name) => [name, connect_agent(engine.connectors.agents, name, key, { caps: ["inhibit"] })]));
+    const plugin = wire(engine, Probe, { id: "tide-vuln-scan", scan_host: "tide.lan", agent: "hearth" });
     let during: unknown[] = [];
     plugin.parse = () => {
-      during = sockets.thor.of_type("inhibit").map((message) => message.hold);
+      during = sockets.tide.of_type("inhibit").map((message) => message.hold);
       return new CollectResult();
     };
     await engine.run_cycle_now(plugin);
-    const frames = sockets.thor.of_type("inhibit");
+    const frames = sockets.tide.of_type("inhibit");
     expect(during).toEqual([true]);
     expect(frames.map((message) => message.hold)).toEqual([true, false]);
     expect(frames[0].key).toBe(frames[1].key);
-    expect(sockets.heimdall.of_type("inhibit")).toEqual([]);
-    expect(sockets.odin.of_type("inhibit")).toEqual([]);
+    expect(sockets.hearth.of_type("inhibit")).toEqual([]);
+    expect(sockets.orbit.of_type("inhibit")).toEqual([]);
   });
 
   it("skips an agent without the capability", async () => {
     const key = new_agent_key();
-    const engine = built({ agents: [{ id: "thor", host: "thor.technet", public_key: key.public_line }] });
-    const socket = connect_agent(engine.connectors.agents, "thor", key);
-    await (engine.connectors.agents.get("thor") as AgentConnection).inhibit("k", true);
+    const engine = built({ agents: [{ id: "tide", host: "tide.lan", public_key: key.public_line }] });
+    const socket = connect_agent(engine.connectors.agents, "tide", key);
+    await (engine.connectors.agents.get("tide") as AgentConnection).inhibit("k", true);
     expect(socket.of_type("inhibit")).toEqual([]);
   });
 });

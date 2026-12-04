@@ -142,7 +142,7 @@ describe("spec with titles", () => {
     charts: { mem_chart: { metric: "mem", title: "MEMORY" } },
   };
 
-  it("overrides a card title", () => expect(spec_with_titles(spec, { cpu_card: "RAGNAROK CPU" })!.cards!.cpu_card.title).toBe("RAGNAROK CPU"));
+  it("overrides a card title", () => expect(spec_with_titles(spec, { cpu_card: "RIDGE CPU" })!.cards!.cpu_card.title).toBe("RIDGE CPU"));
 
   it("overrides a chart title", () => {
     const patched = spec_with_titles(spec, { chart: "A", mem_chart: "B" })!;
@@ -151,7 +151,7 @@ describe("spec with titles", () => {
   });
 
   it("leaves the plugin's own spec untouched", () => {
-    spec_with_titles(spec, { cpu_card: "RAGNAROK CPU", chart: "A" });
+    spec_with_titles(spec, { cpu_card: "RIDGE CPU", chart: "A" });
     expect(spec.cards!.cpu_card.title).toBe("CPU");
     expect(spec.chart!.title).toBe("CPU HISTORY");
   });

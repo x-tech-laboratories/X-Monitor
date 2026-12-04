@@ -425,9 +425,9 @@ describe("NotificationEngine", () => {
     engine.tracker.rules.set("web", make_rule({ channels: ["desk", "phone"] }));
     engine.tracker.rules.set("dns", make_rule({ channels: ["mail"] }));
     engine.set_muted("dns", true);
-    engine.send_summary("odin is back", "Nas: failed at 02:10", ["nas", "web", "dns"], "failed");
+    engine.send_summary("orbit is back", "Nas: failed at 02:10", ["nas", "web", "dns"], "failed");
     await drain();
-    expect(titles()).toEqual(["odin is back"]);
+    expect(titles()).toEqual(["orbit is back"]);
     expect(phone.sent.map((message) => message.kind)).toEqual(["summary"]);
     expect(mail.sent).toEqual([]);
   });

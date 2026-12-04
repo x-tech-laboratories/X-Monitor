@@ -171,7 +171,7 @@ describe("write probe parsing", () => {
   });
 
   it("calls a disconnected agent unavailable, not a failure", () => {
-    expect(write_probe_error(probe("", -1, "Agent 'heimdall' is not connected"))).toBe(AGENT_UNAVAILABLE);
+    expect(write_probe_error(probe("", -1, "Agent 'hearth' is not connected"))).toBe(AGENT_UNAVAILABLE);
   });
 
   it("errs on a non-zero exit", () => {
@@ -228,13 +228,13 @@ describe("write probe collection", () => {
 describe("probe unavailable", () => {
   it("calls a disconnected agent unavailable, not failed", () => {
     const monitor = plugin();
-    run_requests(monitor, respond(null, probe("", -1, "Agent 'heimdall' is not connected")));
+    run_requests(monitor, respond(null, probe("", -1, "Agent 'hearth' is not connected")));
     expect(latest_status(monitor)).toBe("unavailable");
   });
 
   it("records no write metric for an unrun probe", () => {
     const monitor = plugin();
-    run_requests(monitor, respond(null, probe("", -1, "Agent 'heimdall' is not connected")));
+    run_requests(monitor, respond(null, probe("", -1, "Agent 'hearth' is not connected")));
     expect(latest_metric(monitor, "write_ok")).toBeNull();
     expect(latest_metric(monitor, "domains_total")).toBe(2.0);
   });

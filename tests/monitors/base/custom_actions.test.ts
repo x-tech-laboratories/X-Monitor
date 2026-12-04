@@ -19,10 +19,10 @@ describe("parsing", () => {
 
   it("reads an explicit id and options", () => {
     const [action] = parse_custom_actions([{
-      name: "Reboot", id: "reboot", command: "systemctl reboot", icon: "power", confirm: "Reboot this host?", danger: true, timeout: "2m", agent: "odin",
+      name: "Reboot", id: "reboot", command: "systemctl reboot", icon: "power", confirm: "Reboot this host?", danger: true, timeout: "2m", agent: "orbit",
     }]);
     expect(action.action_id).toBe("custom:reboot");
-    expect(action.plan()).toEqual(action_plan("systemctl reboot", { timeout: 120, agent: "odin" }));
+    expect(action.plan()).toEqual(action_plan("systemctl reboot", { timeout: 120, agent: "orbit" }));
     expect(action.button()).toEqual({ action_id: "custom:reboot", name: "Reboot", icon: "power", variant: "danger", confirm: "Reboot this host?" });
   });
 

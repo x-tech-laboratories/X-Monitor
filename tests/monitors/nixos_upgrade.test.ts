@@ -391,8 +391,8 @@ describe("commands", () => {
   });
 
   it("lets configuration override the hostname", () => {
-    const script = plugin_of({ configuration: "ragnarok" }).eval_script();
-    expect(script).toContain('nixosConfigurations.\\"ragnarok\\"');
+    const script = plugin_of({ configuration: "ridge" }).eval_script();
+    expect(script).toContain('nixosConfigurations.\\"ridge\\"');
     expect(script).not.toContain("$(uname -n)");
   });
 
