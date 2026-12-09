@@ -63,6 +63,21 @@ export interface FleetView {
   reachability: { id: string; host: string; name: string; metric: string; states: StripState[]; share_text: string }[];
   deploys: { id: string; name: string; state: string; caption: string }[] | null;
   findings: { id: string; name: string; vulnerable: number; suspected: number; noted: number; text: string }[] | null;
+  backups: BackupsSection | null;
+}
+
+export interface BackupDay {
+  day: string;
+  archives: number;
+  failed_backups: number;
+  state: "pass" | "warn" | "fail" | "none";
+}
+
+// Each X-Backups repository's backup age, the stalest first, and its last 30 days.
+export interface BackupsSection {
+  meters: { id: string; monitor_id: string; label: string; value_text: string; percent: number; state: string; marks: number[]; title: string }[];
+  days: string[];
+  calendar: { id: string; monitor_id: string; label: string; days: BackupDay[] }[];
 }
 
 export interface MonitorRow {

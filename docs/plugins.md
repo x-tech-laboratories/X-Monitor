@@ -51,6 +51,7 @@ config examples. For what X-Monitor is and how to run it, see the
   [`vms`](#vms) ·
   [`host_control`](#host_control) ·
   [`cloud`](#cloud) ·
+  [`x_backups`](#x_backups) ·
   [`x_monitor_self`](#x_monitor_self) ·
   [`group`](#group)
 - [Plugin Layout](#plugin-layout) — arranging a plugin's widgets on its page
@@ -108,6 +109,7 @@ config examples. For what X-Monitor is and how to run it, see the
 | [`host_control`](#host_control)         | Host power and identify controls | SSH (`powerprofilesctl`, `/sys/power`) | `power_profiles`, `suspend_supported` | Reboot, Shut Down, Suspend, Power Profile, Identify (each opt-in) |
 | [`cloud`](#cloud)                       | Cloud instance metadata (AWS/GCP/Azure) | SSH (metadata endpoint)                         | `on_cloud`                                      | — |
 | [`x_monitor_self`](#x_monitor_self)             | X-Monitor itself: memory, CPU, late and slow monitors | Local (`/proc/self`, engine state)     | `memory_mb`, `monitors_late`, `monitors_slow`, `slowest_cycle_seconds` | — |
+| [`x_backups`](#x_backups)                     | X-Backups: each repository's health, backup age and last 30 days | HTTP from the X-Monitor host (`/api/health`) | `repositories`, `repositories_critical`, `stalest_backup_hours` | — |
 | [`group`](#group)                       | Container for nested monitors         | — (aggregates children)                          | —                                               | — |
 
 All plugin types share these common fields:
@@ -116,7 +118,7 @@ All plugin types share these common fields:
 |----------|----------------------------------------------------------------------|
 | `name`   | Display name shown in the sidebar and dashboard                      |
 | `id`     | Unique identifier used internally (defaults to `name` if omitted)    |
-| `type`   | Plugin type — one of `uptime`, `push`, `http`, `dns_record`, `ddns_updater`, `systemd_service`, `service_list`, `nixos_upgrade`, `nix_gc`, `attic_push`, `vuln_scan`, `cpu`, `memory`, `load`, `temperature`, `interrupts`, `gpu`, `oom`, `throughput`, `connections`, `wifi`, `power`, `reboot_required`, `package_updates`, `interfaces`, `sessions`, `smart`, `zfs`, `btrfs`, `md`, `disk_io`, `disk_space`, `ports`, `processes`, `containers`, `command`, `filesystems`, `folders`, `vms`, `host_control`, `cloud`, `x_monitor_self`, `group` |
+| `type`   | Plugin type — one of `uptime`, `push`, `http`, `dns_record`, `ddns_updater`, `systemd_service`, `service_list`, `nixos_upgrade`, `nix_gc`, `attic_push`, `vuln_scan`, `cpu`, `memory`, `load`, `temperature`, `interrupts`, `gpu`, `oom`, `throughput`, `connections`, `wifi`, `power`, `reboot_required`, `package_updates`, `interfaces`, `sessions`, `smart`, `zfs`, `btrfs`, `md`, `disk_io`, `disk_space`, `ports`, `processes`, `containers`, `command`, `filesystems`, `folders`, `vms`, `host_control`, `cloud`, `x_backups`, `x_monitor_self`, `group` |
 | `interval` | Polling frequency in seconds (default: 60)                         |
 | `schedule` | Actions to run on a cron schedule — see [Scheduled actions](#scheduled-actions) (default: none) |
 | `actions` | Your own command buttons on the monitor's page — see [Custom actions](#custom-actions) (default: none) |
@@ -1715,6 +1717,28 @@ Detects the cloud provider of the target and surfaces its instance metadata (id,
 
 ---
 
+### `x_backups`
+Watches an [X-Backups](https://github.com/x-tech-laboratories/X-Backups) server through its `/api/health`, which needs no sign-in. X-Backups' own level sets the status: `ok` is online, `warning` warning and `critical` failed. An unreachable server or a reply that is not a health report is unavailable.
+
+The page lists every repository target, the stalest against its max age first, with its health, last backup, max age, checks, restore canary, how many of the last 30 days it backed up, and why it is not healthy. The overview adds two sections while any `x_backups` monitor has read a report: **Time since last backup**, a meter per repository full at twice its max age with ticks at its warning and max ages, and **Backups**, a row per repository with a cell per day for the last 30 days: green when it made an archive, amber when it made one after a failed backup, red when it only failed, and grey when nothing happened. With several X-Backups servers, each repository is named after its server's monitor too.
+
+| Option        | Description                                                 |
+|---------------|-------------------------------------------------------------|
+| `url`         | The X-Backups server, reachable from X-Monitor *(required)* |
+| `api_timeout` | Request timeout in seconds (default: `10`)                  |
+
+**Metrics**: `repositories`, `repositories_ok`, `repositories_warning`, `repositories_critical`, `stalest_backup_hours`
+
+```yaml
+- name: "Backups"
+  id: "backups"
+  type: "x_backups"
+  interval: 300
+  url: "https://backups.example.com"
+```
+
+---
+
 ### `x_monitor_self`
 X-Monitor watching itself: its own memory, CPU and uptime, whether every other monitor is collecting on schedule, and how long each one's collection takes.
 
@@ -1914,6 +1938,7 @@ The same keys can instead be given as a **mapping of widget name → properties*
 | `frigate`          | `host_card`, `state_card`, `fps_card`, `detector_card`, `armed_card`, `camera_bars` (fps per camera against its detect fps), `chart`, `events` |
 | `syncthing`        | `host_card`, `folders_card`, `devices_card`, `errors_card`, `need_card`, `stalled_card`, `folder_tiles` (state per folder), `chart`, `events` |
 | `traccar`          | `host_card`, `stale_card`, `devices_card`, `device_bars` (hours since each device last reported, to twice `stale_threshold`), `chart`, `events` |
+| `x_backups`        | `host_card`, `repositories_card`, `critical_card`, `warning_card`, `stalest_card`, `repositories`, `chart`, `events` |
 
 Any other plugin's names are the keys of its `UI_SPEC` `cards`, `charts` and `tables`, plus `events`, `logs`, `jobs` and `host_card` where it has them.
 

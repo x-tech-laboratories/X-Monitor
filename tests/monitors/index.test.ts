@@ -13,12 +13,15 @@ const python_types = [
   "uptime", "vms", "vuln_scan", "wifi", "x_monitor_self", "zfs",
 ];
 
+// Types added since the port.
+const new_types = ["x_backups"];
+
 describe("built-in monitor types", () => {
-  it("ships every type the Python app shipped, and no other", () => {
-    expect(Object.keys(builtin_monitor_types).sort()).toEqual([...python_types].sort());
+  it("ships every type the Python app shipped, the ones added since, and no other", () => {
+    expect(Object.keys(builtin_monitor_types).sort()).toEqual([...python_types, ...new_types].sort());
   });
 
-  it.each(python_types)("loads %s as a monitor class", async (type) => {
+  it.each([...python_types, ...new_types])("loads %s as a monitor class", async (type) => {
     const cls = await builtin_monitor_types[type]();
     expect(cls.prototype).toBeInstanceOf(Plugin);
   });

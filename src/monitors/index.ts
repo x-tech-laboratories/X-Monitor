@@ -55,6 +55,7 @@ export const builtin_monitor_types: Record<string, () => Promise<PluginClass>> =
   vms: async () => (await import("./vms.ts")).Vms,
   vuln_scan: async () => (await import("./vuln_scan.ts")).VulnScan,
   wifi: async () => (await import("./wifi.ts")).Wifi,
+  x_backups: async () => (await import("./x_backups.ts")).XBackups,
   x_monitor_self: async () => (await import("./x_monitor_self.ts")).XMonitorSelfPlugin,
   zfs: async () => (await import("./zfs.ts")).Zfs,
 };

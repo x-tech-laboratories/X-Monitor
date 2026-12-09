@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { calls, type OverviewView, type TreeNode } from "../../src/web/api.ts";
 import { LogSearch, LogsView, grouped_rows } from "../../src/web/views/logs.tsx";
-import { filtered_monitors, next_chart_filter, OverviewPage } from "../../src/web/views/overview.tsx";
+import { backup_day_cell, filtered_monitors, next_chart_filter, OverviewPage } from "../../src/web/views/overview.tsx";
 import { SchedulesTable } from "../../src/web/views/side_views.tsx";
 import { branch_ids, expanded_after, failed_branch_ids, MonitorTree, tree_items } from "../../src/web/views/sidebar.tsx";
 import { Hosted } from "./page_fixtures.tsx";
@@ -30,6 +30,7 @@ const OVERVIEW: OverviewView = {
     reachability: [{ id: "orbit-up", host: "Orbit", name: "Availability", metric: "up", states: ["online", "failed"], share_text: "50.0% up" }],
     deploys: null,
     findings: null,
+    backups: null,
   },
   status_counts: { online: 1, info: 0, failed: 1, warning: 0, unavailable: 0 },
   type_tiles: [{ name: "CPU", value: 1, status: "failed", breakdown: "1 failed" }, { name: "UPTIME", value: 1, status: "online", breakdown: "1 online" }],
@@ -54,6 +55,23 @@ describe("the overview", () => {
     expect(screen.getByText("50.0% up")).toBeTruthy();
     expect(screen.getByRole("link", { name: "CPU" })).toBeTruthy();
     expect(screen.getByText("disk full")).toBeTruthy();
+  });
+
+  it("draws each X-Backups repository's backup age and its days", () => {
+    const backups = {
+      meters: [{ id: "vault/home", monitor_id: "vault", label: "home · on orbit", value_text: "20.0h ago", percent: 41, state: "warning", marks: [25, 50], title: "Max age 24.0h" }],
+      days: ["2026-12-08", "2026-12-09"],
+      calendar: [{ id: "vault/home", monitor_id: "vault", label: "home · on orbit", days: [
+        { day: "2026-12-08", archives: 0, failed_backups: 1, state: "fail" as const }, { day: "2026-12-09", archives: 2, failed_backups: 0, state: "pass" as const },
+      ] }],
+    };
+    render(<Hosted><OverviewPage view={{ ...OVERVIEW, fleet: { ...OVERVIEW.fleet!, backups } }} /></Hosted>);
+
+    expect(screen.getByText("20.0h ago")).toBeTruthy();
+    expect(screen.getByText("Last 2 days")).toBeTruthy();
+    expect(screen.getByLabelText(/: 1 failed backup$/).className).toBe("cell cell-fail");
+    expect(screen.getByLabelText(/: 2 archives$/).className).toBe("cell cell-pass");
+    expect(backup_day_cell({ day: "2026-12-09", archives: 1, failed_backups: 1, state: "warn" })).toEqual({ state: "warn", title: "1 archive, 1 failed backup" });
   });
 
   it("filters the table by a status button and by a type tile", () => {

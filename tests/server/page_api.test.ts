@@ -95,7 +95,8 @@ describe("the overview", () => {
     const fleet = body.fleet;
     expect(fleet.hosts[0]).toMatchObject({ id: "host", state: "failed", caption: "4 monitors · 1 failed" });
     expect(fleet.reachability[0]).toMatchObject({ id: "web", host: "Host", metric: "probe_ok", share_text: "66.7% up" });
-    expect(fleet).not.toHaveProperty("backups");
+    // No X-Backups monitor, so no backups section.
+    expect(fleet.backups).toBeNull();
     expect(fleet.deploys[0]).toMatchObject({ caption: "gen 42 · drift" });
     expect(fleet.findings[0]).toMatchObject({ vulnerable: 2, text: "2 · 0 · 0 · 5 open ports" });
     expect(body.recent_metrics.length).toBeGreaterThan(0);
