@@ -1,10 +1,12 @@
-// The fleet sections of the overview: a tile per host, reachability strips, deployments and vulnerability findings.
+// The fleet sections of the overview: a tile per host, reachability strips, deployments, vulnerability findings, and
+// each X-Backups repository's backup age and last 30 days.
 // Each section appears only when the fleet has monitors of its kind, and each is built by a pure function over
 // monitors and readings.
 
 import { strip_states, STRIP_CELLS, up_share_text, type StripState } from "../../shared/charts.ts";
 import type { DatabaseManager } from "../../core/database/database.ts";
 import { iter_monitors, restates_children, type GraphView as GraphNode } from "../../core/coordination/monitor_graph.ts";
+import { repository_label, short_age, type BackupDay, type BackupReport } from "../../monitors/x_backups.ts";
 
 // ── Which monitors feed which section ────────────────────────────────────────
 
@@ -156,6 +158,81 @@ export function build_finding_rows(roots: readonly FleetMonitor[], latest: Lates
   return rows;
 }
 
+// A backup meter is full at twice its repository's max age, so the max age sits at its middle.
+export const BACKUP_SCALE = 2;
+
+export interface BackupMeterRow {
+  id: string;
+  monitor_id: string;
+  label: string;
+  value_text: string;
+  // How full the meter is, 0 to 100.
+  percent: number;
+  state: string;
+  // Ticks at the warning age and the max age, as percentages.
+  marks: number[];
+  title: string;
+}
+
+export interface BackupCalendarRow {
+  id: string;
+  monitor_id: string;
+  label: string;
+  days: BackupDay[];
+}
+
+export interface BackupsSection {
+  meters: BackupMeterRow[];
+  // The calendar's days, oldest first, such as "2026-12-09".
+  days: string[];
+  calendar: BackupCalendarRow[];
+}
+
+// The last report each X-Backups monitor read, in host order.
+function backup_reports(roots: readonly FleetMonitor[]): [FleetMonitor, BackupReport][] {
+  const found: [FleetMonitor, BackupReport][] = [];
+  const seen = new Set<string>();
+  for (const root of roots) {
+    for (const [leaf] of leaves_with_paths(root)) {
+      const report = (leaf as FleetMonitor & { report?: BackupReport | null }).report;
+      if (monitor_type(leaf) !== "x_backups" || seen.has(leaf.id) || !report) continue;
+      seen.add(leaf.id);
+      found.push([leaf, report]);
+    }
+  }
+  return found;
+}
+
+// One meter per repository of the time since its newest archive, the stalest against its max age first, and one
+// calendar row per repository by name; a repository is named after its X-Backups server too when there are several.
+export function build_backups(roots: readonly FleetMonitor[]): BackupsSection {
+  const reports = backup_reports(roots);
+  const several = reports.length > 1;
+  const rows = reports.flatMap(([monitor, report]) => report.repositories.map((repository) => ({ monitor, repository, label: several ? `${monitor.name} › ${repository_label(repository)}` : repository_label(repository) })));
+  const staleness = ({ repository }: (typeof rows)[number]) => (repository.backup_age === null ? Infinity : repository.backup_age / (repository.max_age || 1));
+  const meters = [...rows].sort((first, second) => staleness(second) - staleness(first) || first.label.localeCompare(second.label)).map(({ monitor, repository, label }): BackupMeterRow => {
+    const max_age = repository.max_age ?? 0;
+    const scale = max_age * BACKUP_SCALE;
+    const age = repository.backup_age;
+    const warns = repository.warn_age !== null && repository.warn_age > 0 && repository.warn_age < max_age;
+    const state = age === null || (max_age > 0 && age > max_age) ? "failed" : warns && age > repository.warn_age! ? "warning" : "online";
+    return {
+      id: `${monitor.id}/${repository.id}`,
+      monitor_id: monitor.id,
+      label,
+      value_text: age === null ? "no archive yet" : `${short_age(age)} ago`,
+      percent: age === null || scale <= 0 ? 100 : Math.min(100, (age / scale) * 100),
+      state,
+      marks: scale > 0 ? [...(warns ? [(repository.warn_age! / scale) * 100] : []), 100 / BACKUP_SCALE] : [],
+      title: max_age > 0 ? `Max age ${short_age(max_age)}${warns ? `, warning at ${short_age(repository.warn_age)}` : ""}` : "",
+    };
+  });
+  const calendar = rows.filter(({ repository }) => repository.days !== null).sort((first, second) => first.label.localeCompare(second.label))
+    .map(({ monitor, repository, label }): BackupCalendarRow => ({ id: `${monitor.id}/${repository.id}`, monitor_id: monitor.id, label, days: repository.days! }));
+  const days = calendar.reduce<string[]>((longest, row) => (row.days.length > longest.length ? row.days.map((entry) => entry.day) : longest), []);
+  return { meters, days, calendar };
+}
+
 // ── Reading the fleet ────────────────────────────────────────────────────────
 
 export type SectionName = "hosts" | "deploys" | "findings";
@@ -193,6 +270,7 @@ export interface FleetView {
   reachability: ReachabilityRow[];
   deploys: DeployTile[] | null;
   findings: FindingRow[] | null;
+  backups: BackupsSection | null;
 }
 
 // The fleet sections the overview shows, each null when the fleet has no monitors of its kind.
@@ -213,5 +291,6 @@ export function fleet_view(engine: { plugins: readonly FleetMonitor[]; db: Pick<
     }),
     deploys: model.deploys ?? null,
     findings: model.findings ?? null,
+    backups: types.has("x_backups") ? build_backups(roots) : null,
   };
 }

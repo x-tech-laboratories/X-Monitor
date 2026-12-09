@@ -27,7 +27,8 @@ X-Monitor runs on the X-App base app since 2026-11-29; the Python app was remove
 # TODO — Schedules and the agent
 
 Borg moved to [X-Backups](https://github.com/x-tech-laboratories/X-Backups) on 2026-11-12, and X-Monitor's
-borg plugin is gone; X-Monitor watches X-Backups through its `/api/health`. These are what remains of
+borg plugin is gone; the `x_backups` monitor reads X-Backups' `/api/health` and draws each repository's backup age
+and last 30 days on the overview. These are what remains of
 the backup work that is not about borg.
 
 - [ ] **Start the schedule loop on reload.** [engine.ts](src/core/coordination/engine.ts) spawns `schedule_loop`

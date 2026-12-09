@@ -1,7 +1,8 @@
-// The overview: a tile per host, reachability strips, deployments and vulnerability findings, the status
+// The overview: a tile per host, reachability strips, deployments, vulnerability findings, X-Backups' backup ages and
+// last 30 days, the status
 // donut and type treemap whose clicks filter the monitor table, and the recent metrics and events.
 
-import { Donut, ShareBar, Strip, Treemap } from "@x-tech-laboratories/x-app/web/react/charts";
+import { DayGrid, Donut, Meters, ShareBar, Strip, Treemap, type DayCell } from "@x-tech-laboratories/x-app/web/react/charts";
 import { SearchBox } from "@x-tech-laboratories/x-app/web/react/controls";
 import { PageHeading, Section, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
 import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
@@ -12,7 +13,7 @@ import { useState } from "react";
 import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 
 import { color_for, TRACK_COLOR } from "../../shared/charts.ts";
-import { calls, live, type FleetView, type MonitorRow, type OverviewView } from "../api.ts";
+import { calls, live, type BackupDay, type BackupsSection, type FleetView, type MonitorRow, type OverviewView } from "../api.ts";
 import { status_color, StatusBadge, StatusDot, tone_of } from "../ui.tsx";
 import { LevelBadge } from "./body.tsx";
 
@@ -77,6 +78,7 @@ function FleetSections({ fleet }: { fleet: FleetView }) {
           <Tiles>{fleet.deploys.map((tile) => <Tile key={tile.id} label={tile.name} value={<><StatusDot state={tile.state} />{tile.caption}</>} tone={tone_of(tile.state)} href={link(["monitor", tile.id])} />)}</Tiles>
         </Section>
       )}
+      {fleet.backups && <BackupSections backups={fleet.backups} />}
       {fleet.findings && (
         <Section title="Vulnerability findings">
           {fleet.findings.map((row) => (
@@ -93,6 +95,45 @@ function FleetSections({ fleet }: { fleet: FleetView }) {
         </Section>
       )}
     </>
+  );
+}
+
+// ── Backups ──────────────────────────────────────────────────────────────────
+
+const day_legend: [string, string][] = [
+  ["backed up", "var(--status-success)"],
+  ["backed up after a failure", "var(--status-warning)"],
+  ["only failures", "var(--status-danger)"],
+  ["nothing", "var(--border-default)"],
+];
+
+// A day's cell in the state X-Backups gave it, named by what it held.
+export function backup_day_cell(day: BackupDay): DayCell {
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const parts = [...(day.archives > 0 ? [plural(day.archives, "archive")] : []), ...(day.failed_backups > 0 ? [plural(day.failed_backups, "failed backup")] : [])];
+  return { state: day.state, title: parts.length > 0 ? parts.join(", ") : "no archive" };
+}
+
+// A day such as "2026-12-09" as "9 Dec".
+export function short_day(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year!, month! - 1, date!).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+export function BackupSections({ backups }: { backups: BackupsSection }) {
+  return (
+    <div className="grid-row">
+      <Section title="Time since last backup" tools={<span className="muted small">ticks at the warning and max age</span>}>
+        <Meters message="No backups read yet." rows={backups.meters.map((row) => ({
+          label: row.label, href: link(["monitor", row.monitor_id]), value_text: row.value_text, percent: row.percent,
+          color: row.state === "online" ? "var(--accent)" : status_color(row.state), marks: row.marks, title: row.title || null,
+        }))} />
+      </Section>
+      <Section title="Backups">
+        <DayGrid title={`Last ${backups.days.length} days`} days={backups.days.map(short_day)} legend={day_legend} message="No backup calendar read yet."
+          rows={backups.calendar.map((row) => ({ label: row.label, href: link(["monitor", row.monitor_id]), cells: row.days.map(backup_day_cell) }))} />
+      </Section>
+    </div>
   );
 }
 

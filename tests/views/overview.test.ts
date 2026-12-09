@@ -283,6 +283,39 @@ describe("the other fleet sections", () => {
   });
 });
 
+describe("the backups section", () => {
+  const day = (date: string, archives: number, state: "pass" | "warn" | "fail" | "none") => ({ day: date, archives, failed_backups: 0, state });
+  const repository = (id: string, fields: Record<string, unknown>) => ({
+    id, name: id, host: "orbit", job: id, repository: id, level: "ok", reasons: [], last_backup_epoch: 1, backup_age: 3600, max_age: 86400, warn_age: 0,
+    archive_count: 1, checks: null, canary: null, days: [day("2026-12-08", 1, "pass"), day("2026-12-09", 0, "none")], ...fields,
+  });
+  const backups = (id: string, name: string, repositories: unknown[]) => Object.assign(fm(id, name, "x_backups"), { report: { status: "ok", repositories } });
+
+  it("gives each repository a meter of its backup's age, the stalest first, with ticks at its warning and max ages", () => {
+    const monitor = backups("vault", "Vault", [repository("home", {}), repository("media", { backup_age: 20 * 3600, warn_age: 12 * 3600 }), repository("new", { backup_age: null, days: null })]);
+    const section = fleet.build_backups([fm("hearth", "Hearth", "group", [monitor])]);
+
+    expect(section.meters.map((row) => [row.label, row.state, row.value_text])).toEqual([
+      ["new · on orbit", "failed", "no archive yet"], ["media · on orbit", "warning", "20.0h ago"], ["home · on orbit", "online", "1.0h ago"],
+    ]);
+    expect(section.meters[1]!.marks).toEqual([25, 50]);
+    expect(section.meters[2]!.percent).toBeCloseTo(100 / 48);
+  });
+
+  it("gives each repository with a calendar a row of its days, by name, naming the server when there are several", () => {
+    const section = fleet.build_backups([backups("vault", "Vault", [repository("media", {})]), backups("spare", "Spare", [repository("home", {})])]);
+
+    expect(section.days).toEqual(["2026-12-08", "2026-12-09"]);
+    expect(section.calendar.map((row) => [row.label, row.days.map((entry) => entry.state)])).toEqual([
+      ["Spare › home · on orbit", ["pass", "none"]], ["Vault › media · on orbit", ["pass", "none"]],
+    ]);
+  });
+
+  it("leaves out a server not read yet", () => {
+    expect(fleet.build_backups([fm("vault", "Vault", "x_backups")])).toEqual({ meters: [], days: [], calendar: [] });
+  });
+});
+
 describe("reading the fleet", () => {
   const empty_db = { latest_statuses: () => ({}), latest_metric: () => null, metric_history: () => [] };
 
@@ -306,6 +339,8 @@ describe("reading the fleet", () => {
     expect(view.deploys).toHaveLength(1);
     expect(view.findings).toHaveLength(1);
     expect(fleet.fleet_view({ plugins: [fm("solo", "Solo", "cpu")], db: empty_db as never })!.deploys).toBeNull();
+    expect(view.backups).toBeNull();
+    expect(fleet.fleet_view({ plugins: [fm("vault", "Vault", "x_backups")], db: empty_db as never })!.backups).toEqual({ meters: [], days: [], calendar: [] });
   });
 });
 
