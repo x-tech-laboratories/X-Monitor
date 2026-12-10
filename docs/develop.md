@@ -520,6 +520,11 @@ the monitor count, the label inside carries identity, and each tile takes the wo
 five status tokens. So the chart needs no categorical palette, and one failed unit inside a healthy type shows without
 opening it. Clicking a tile or a slice filters the monitor table.
 
+Both are ready-made cards on the overview's page dashboards (`src/web/views/overview_dashboard.tsx`), which each person
+arranges and adds to under the fleet; the dashboard they start with holds the two. They read the overview the page
+shows through `OverviewShown`, so their clicks still filter the table below. Chart cards a person makes measure the
+"Monitors" data set: each monitor's name, type, host and status.
+
 ## Declarative UI spec
 
 Most monitors reduce to the same shape: a few metric cards with a formatter, a layout grid, a chart, an events table. A
