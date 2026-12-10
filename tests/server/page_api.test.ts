@@ -210,7 +210,7 @@ describe("the monitor calls", () => {
     expect(Object.keys(document.paths)).toContain("/api/monitor/run_action");
   });
 
-  it("are MCP tools, which a read token may list and call when they only read", async () => {
+  it("are reached through MCP's search and run tools, which a read token may call when they only read", async () => {
     server = await serve(fake_engine([fake_monitor("web")]));
     const rpc = async (method: string, params: unknown, token: string) => {
       const reply = await server!.app.inject({
@@ -221,12 +221,12 @@ describe("the monitor calls", () => {
       return JSON.parse(data) as { result?: { tools?: { name: string }[]; content?: { text: string }[]; isError?: boolean } };
     };
     const tools = (await rpc("tools/list", {}, READ_TOKEN)).result!.tools!.map((tool) => tool.name);
-    expect(tools).toContain("get_summary");
-    const summary = await rpc("tools/call", { name: "get_summary", arguments: {} }, READ_TOKEN);
+    expect(tools.sort()).toEqual(["run_read_tool", "run_tool", "search_tools"]);
+    const summary = await rpc("tools/call", { name: "run_read_tool", arguments: { name: "get_summary", arguments: {} } }, READ_TOKEN);
     expect(JSON.parse(summary.result!.content![0]!.text).total).toBe(1);
-    const poll = await rpc("tools/call", { name: "poll_monitor", arguments: { monitor_id: "web" } }, CONTROL_TOKEN);
+    const poll = await rpc("tools/call", { name: "run_tool", arguments: { name: "poll_monitor", arguments: { monitor_id: "web" } } }, CONTROL_TOKEN);
     expect(JSON.parse(poll.result!.content![0]!.text)).toEqual({ polled: true });
-    expect((await rpc("tools/call", { name: "poll_monitor", arguments: { monitor_id: "web" } }, READ_TOKEN)).result!.isError).toBe(true);
+    expect((await rpc("tools/call", { name: "run_tool", arguments: { name: "poll_monitor", arguments: { monitor_id: "web" } } }, READ_TOKEN)).result!.isError).toBe(true);
   });
 });
 

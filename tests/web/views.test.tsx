@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import "@x-tech-laboratories/x-app/web/react/test_stubs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { PageDashboardsProvider, PageDashboardsView } from "@x-tech-laboratories/x-app/app/web/page_dashboards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { calls, type OverviewView, type TreeNode } from "../../src/web/api.ts";
 import { LogSearch, LogsView, grouped_rows } from "../../src/web/views/logs.tsx";
 import { backup_day_cell, filtered_monitors, next_chart_filter, OverviewPage } from "../../src/web/views/overview.tsx";
+import { monitor_row, overview_page_dashboard } from "../../src/web/views/overview_dashboard.tsx";
 import { SchedulesTable } from "../../src/web/views/side_views.tsx";
 import { branch_ids, expanded_after, failed_branch_ids, MonitorTree, tree_items } from "../../src/web/views/sidebar.tsx";
 import { Hosted } from "./page_fixtures.tsx";
@@ -42,6 +44,13 @@ const OVERVIEW: OverviewView = {
   recent_events: [{ timestamp: "2026-10-21 22:35:13", level: "ERROR", target: "orbit", message: "disk full" }],
 };
 
+// The overview with its dashboards drawn where the page places them, as the base app draws it.
+function WithDashboards({ view }: { view: OverviewView }) {
+  mocked.overview.mockResolvedValue(view);
+  const dashboards = <PageDashboardsView app_id="x-monitor" page_id="overview" dashboard={overview_page_dashboard} client={null} />;
+  return <Hosted><PageDashboardsProvider dashboards={dashboards}><OverviewPage view={view} /></PageDashboardsProvider></Hosted>;
+}
+
 describe("the overview", () => {
   it("narrows the monitor table to a clicked status and clears on a second click", () => {
     expect(next_chart_filter(next_chart_filter({ field: null, value: null }, "status", "Failed"), "status", "Failed")).toEqual({ field: null, value: null });
@@ -74,14 +83,21 @@ describe("the overview", () => {
     expect(backup_day_cell({ day: "2026-12-09", archives: 1, failed_backups: 1, state: "warn" })).toEqual({ state: "warn", title: "1 archive, 1 failed backup" });
   });
 
-  it("filters the table by a status button and by a type tile", () => {
-    render(<Hosted><OverviewPage view={OVERVIEW} /></Hosted>);
-    fireEvent.click(screen.getByRole("button", { name: /Online 1/ }));
+  it("starts its dashboards with the status and type cards, which filter the table by a status button and by a type tile", async () => {
+    render(<WithDashboards view={OVERVIEW} />);
+    expect(await screen.findByRole("button", { name: "Monitors" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /Online 1/ }));
     expect(screen.queryByRole("link", { name: "CPU" })).toBeNull();
     expect(screen.getByText(/Showing: ONLINE/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
     fireEvent.click(screen.getByRole("button", { name: /^CPU/ }));
     expect(screen.queryByRole("link", { name: "Availability" })).toBeNull();
+  });
+});
+
+describe("the overview's monitors", () => {
+  it("are rows named as the status chart names them", () => {
+    expect(monitor_row(OVERVIEW.monitors[0]!)).toEqual({ name: "CPU", type: "CPU", host: "orbit", status: "Failed" });
   });
 });
 

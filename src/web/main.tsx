@@ -13,6 +13,7 @@ import { plugin_host, start_plugins } from "./plugins.ts";
 import { LogsView } from "./views/logs.tsx";
 import { MonitorView } from "./views/monitor.tsx";
 import { OverviewView } from "./views/overview.tsx";
+import { overview_page_dashboard } from "./views/overview_dashboard.tsx";
 import { EventsView, monitor_settings, SchedulesView } from "./views/side_views.tsx";
 import { MonitorTree } from "./views/sidebar.tsx";
 
@@ -20,7 +21,7 @@ import { MonitorTree } from "./views/sidebar.tsx";
 
 // The views in the sidebar, in its order, and a monitor's own page, reached from the tree.
 export const pages: AppPage[] = [
-  { id: "overview", label: "All Monitors", view: () => <OverviewView /> },
+  { id: "overview", label: "All Monitors", view: () => <OverviewView />, dashboard: overview_page_dashboard },
   { id: "events", label: "Events", view: () => <EventsView /> },
   { id: "schedules", label: "Schedules", view: () => <SchedulesView /> },
   { id: "logs", label: "Logs", view: () => <LogsView /> },

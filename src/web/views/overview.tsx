@@ -1,12 +1,13 @@
 // The overview: a tile per host, reachability strips, deployments, vulnerability findings, X-Backups' backup ages and
-// last 30 days, the status
-// donut and type treemap whose clicks filter the monitor table, and the recent metrics and events.
+// last 30 days, the dashboards each person arranges (whose status and type cards filter the monitor table), and the
+// recent metrics and events.
 
-import { DayGrid, Donut, Meters, ShareBar, Strip, Treemap, type DayCell } from "@x-tech-laboratories/x-app/web/react/charts";
+import { DayGrid, Meters, ShareBar, Strip, type DayCell } from "@x-tech-laboratories/x-app/web/react/charts";
 import { SearchBox } from "@x-tech-laboratories/x-app/web/react/controls";
 import { PageHeading, Section, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
 import { Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 import { DataTable } from "@x-tech-laboratories/x-app/web/react/table";
+import { PageDashboardsHere } from "@x-tech-laboratories/x-app/app/web/page_dashboards";
 import { link } from "@x-tech-laboratories/x-app/web/router";
 import { useState } from "react";
 
@@ -15,18 +16,12 @@ import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 import { color_for, TRACK_COLOR } from "../../shared/charts.ts";
 import { calls, live, type BackupDay, type BackupsSection, type FleetView, type MonitorRow, type OverviewView } from "../api.ts";
 import { status_color, StatusBadge, StatusDot, tone_of } from "../ui.tsx";
+import { OverviewShown, STATUS_ORDER, type ChartFilter } from "./overview_dashboard.tsx";
 import { LevelBadge } from "./body.tsx";
 
-export const STATUS_ORDER = ["online", "info", "failed", "warning", "unavailable"] as const;
+export { STATUS_ORDER, type ChartFilter };
 
 const HOST_ORDER = ["online", "info", "warning", "failed", "unavailable"] as const;
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-export interface ChartFilter {
-  field: "status" | "type" | null;
-  value: string | null;
-}
 
 // The chart filter after a click on a slice or tile: the same one again clears it.
 export function next_chart_filter(filter: ChartFilter, field: "status" | "type", raw_value: string): ChartFilter {
@@ -137,38 +132,7 @@ export function BackupSections({ backups }: { backups: BackupsSection }) {
   );
 }
 
-// ── Charts and the monitor table ─────────────────────────────────────────────
-
-function MonitorCharts({ view, filter, on_filter }: { view: OverviewView; filter: ChartFilter; on_filter: (field: "status" | "type", value: string) => void }) {
-  return (
-    <div className="grid-row">
-      <Section title="Monitors by status">
-        <Donut
-          title="Monitors by status"
-          center={String(view.monitor_count)}
-          center_label="monitors"
-          message="No monitors yet."
-          parts={STATUS_ORDER.map((name) => ({ label: capitalize(name), value: view.status_counts[name] ?? 0, color: status_color(name) }))}
-        />
-        <div className="button-row" role="group" aria-label="Filter by status">
-          {STATUS_ORDER.map((name) => (
-            <button key={name} type="button" className="flat" aria-pressed={filter.field === "status" && filter.value === name} onClick={() => on_filter("status", name)}>
-              <StatusDot state={name} />{capitalize(name)} {view.status_counts[name] ?? 0}
-            </button>
-          ))}
-        </div>
-      </Section>
-      <Section title="Monitors by type">
-        <Treemap
-          label="Monitors by type"
-          selected={filter.field === "type" ? filter.value?.toUpperCase() ?? null : null}
-          tiles={view.type_tiles.map((tile) => ({ name: tile.name, value: tile.value, color: status_color(tile.status), title: `${tile.name}: ${tile.value} monitor${tile.value === 1 ? "" : "s"} — ${tile.breakdown}` }))}
-          on_select={(tile) => on_filter("type", tile.name)}
-        />
-      </Section>
-    </div>
-  );
-}
+// ── The monitor table ────────────────────────────────────────────────────────
 
 function MonitorTable({ rows, filter, clear }: { rows: MonitorRow[]; filter: ChartFilter; clear: () => void }) {
   const [term, set_term] = useState("");
@@ -235,11 +199,12 @@ function RecentTables({ view }: { view: OverviewView }) {
 
 export function OverviewPage({ view }: { view: OverviewView }) {
   const [filter, set_filter] = useState<ChartFilter>({ field: null, value: null });
+  const on_filter = (field: "status" | "type", value: string) => set_filter((before) => next_chart_filter(before, field, value));
   return (
     <div className="page">
       <PageHeading title="All Monitors" subtitle={view.lede} />
       {view.fleet && <FleetSections fleet={view.fleet} />}
-      <MonitorCharts view={view} filter={filter} on_filter={(field, value) => set_filter((before) => next_chart_filter(before, field, value))} />
+      <OverviewShown.Provider value={{ view, filter, on_filter }}><PageDashboardsHere /></OverviewShown.Provider>
       <MonitorTable rows={view.monitors} filter={filter} clear={() => set_filter({ field: null, value: null })} />
       <RecentTables view={view} />
     </div>
