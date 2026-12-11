@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@x-tech-laboratories/x-app-agent": "^0.134.0",
+    "@x-tech-laboratories/x-app-agent": "^0.136.0",
     "ssh2": "^1.17.0",
     "yaml": "^2.9.1"
   }
