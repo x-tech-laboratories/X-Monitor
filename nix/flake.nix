@@ -30,8 +30,13 @@
         devShells.default = x-app.lib.shell pkgs (app // { shell_packages = [ pkgs.iputils pkgs.openssh ]; });
       }
     ) // {
-      nixosModules.x-monitor = import ./module.nix self;
-      nixosModules.default = import ./module.nix self;
+      nixosModules.x-monitor = self.nixosModules.default;
+      nixosModules.default = {
+        imports = [
+          (x-app.lib.module self app)
+          (import ./module.nix self)
+        ];
+      };
       # The monitored-host half, enabled on every host X-Monitor watches through an agent.
       nixosModules.agent = import ./agent-module.nix self;
     };
