@@ -1,7 +1,7 @@
 // The small pieces every view shares: a status's tone, a value marked with its status, the toast after an action,
 // and asking before one runs.
 
-import { Badge, ColorDot, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
+import { Badge, ColorDot, MonitorBadge, monitor_status_words, sentence_case, state_words, type MonitorStatus, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
 import { ConfirmDialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
 
@@ -11,10 +11,13 @@ import { state_mark } from "../shared/page_view.ts";
 
 // ── Status ───────────────────────────────────────────────────────────────────
 
-const TONES: Record<string, Tone> = { online: "good", info: "info", warning: "warn", failed: "bad", unavailable: "none", offline: "none" };
+const is_monitor_status = (state: string): state is MonitorStatus => Object.hasOwn(monitor_status_words, state);
 
+// A status's tone, the same as its word in X-App's shared vocabulary, so a tile, a dot and a badge agree.
 export function tone_of(state: string | null | undefined): Tone {
-  return state ? (TONES[state] ?? "none") : "none";
+  if (!state) return "none";
+  if (state === "offline") return state_words.offline[1];
+  return is_monitor_status(state) ? state_words[monitor_status_words[state]][1] : "none";
 }
 
 // A status's colour as a Halon token.
@@ -22,13 +25,10 @@ export function status_color(state: string | null | undefined): string {
   return state && Object.hasOwn(STATUS_COLORS, state) ? STATUS_COLORS[state as keyof typeof STATUS_COLORS] : color_for(null);
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-// A monitor's status as a badge.
+// A monitor's status as a badge, in X-App's shared words; a state it does not know shows as itself, in sentence case.
 export function StatusBadge({ state }: { state: string }) {
-  return <Badge tone={tone_of(state)}>{capitalize(state)}</Badge>;
+  if (is_monitor_status(state)) return <MonitorBadge status={state} />;
+  return <Badge tone={tone_of(state)}>{sentence_case(state)}</Badge>;
 }
 
 // A value marked with its status: a word becomes a badge, a measured number takes the status colour.

@@ -16,7 +16,7 @@ import { filter_rows } from "@x-tech-laboratories/x-app/web/tables";
 
 import { calls, live, type ScheduleRow } from "../api.ts";
 import { notify_error } from "../ui.tsx";
-import { LevelBadge } from "./body.tsx";
+import { LevelBadge } from "@x-tech-laboratories/x-app/web/react/events_list";
 
 // ── Events ───────────────────────────────────────────────────────────────────
 

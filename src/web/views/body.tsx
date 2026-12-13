@@ -1,9 +1,10 @@
 // A monitor's body, drawn from the view the server built: its layout rows of cards, charts, tables, buttons and the job
 // panel, a group's grid or child cards, and the widgets custom pages add (the log search and the archive browser).
 
-import { Badge, Chip, Chips } from "@x-tech-laboratories/x-app/web/react/badges";
+import { Chip, Chips } from "@x-tech-laboratories/x-app/web/react/badges";
 import { Gauge, LineChart, Meters, ShareBar, Strip } from "@x-tech-laboratories/x-app/web/react/charts";
 import { SearchBox } from "@x-tech-laboratories/x-app/web/react/controls";
+import { LevelBadge } from "@x-tech-laboratories/x-app/web/react/events_list";
 import { Section, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
 import { DataTable, type TableColumn } from "@x-tech-laboratories/x-app/web/react/table";
 import { createContext, useContext, useState, type CSSProperties } from "react";
@@ -103,11 +104,6 @@ function ChartCard({ widget }: { widget: ChartView }) {
 
 // ── Feeds ────────────────────────────────────────────────────────────────────
 
-const LEVEL_TONES: Record<string, "bad" | "warn" | "none"> = { ERROR: "bad", CRITICAL: "bad", WARNING: "warn" };
-
-export function LevelBadge({ level }: { level: string }) {
-  return <Badge tone={LEVEL_TONES[level] ?? "none"}>{level.charAt(0) + level.slice(1).toLowerCase()}</Badge>;
-}
 
 export function FeedTable({ widget }: { widget: FeedView }) {
   const [term, set_term] = useState("");
