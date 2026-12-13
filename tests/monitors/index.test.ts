@@ -14,7 +14,7 @@ const python_types = [
 ];
 
 // Types added since the port.
-const new_types = ["x_backups"];
+const new_types = ["x_backups", "x_nix"];
 
 describe("built-in monitor types", () => {
   it("ships every type the Python app shipped, the ones added since, and no other", () => {

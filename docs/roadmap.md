@@ -27,6 +27,7 @@
 - [x] DNS record monitor (A/AAAA/CNAME/MX/TXT/NS/SOA, custom resolver, expected-value pinning)
 - [x] Dynamic DNS updater (public IP lookup + FreeDNS-style update URL, drift-triggered with rate limiting, Force Update action)
 - [x] Unified, filterable events feed
+- [x] X-Nix monitor (deployment drift and cache coverage from X-Nix's API, without evaluating a flake)
 - [x] REST API for monitors, metrics, and events, with every call also served by name, over MCP and as OpenAPI
 - [x] Prometheus `/metrics` export endpoint (pull)
 - [x] InfluxDB export (push, 1.x and 2.x)
