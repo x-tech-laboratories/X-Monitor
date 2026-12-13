@@ -14,3 +14,5 @@ jobs:
       - uses: x-tech-laboratories/X-App/.github/actions/app-dependabot-auto-merge@main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          app-id: ${{ vars.X_APPS_BOT_ID }}
+          app-key: ${{ secrets.X_APPS_BOT_KEY }}

@@ -19,3 +19,6 @@ concurrency:
 jobs:
   nix-lock-update:
     uses: x-tech-laboratories/X-App/.github/workflows/nix-lock-update.yml@main
+    with:
+      app-id: ${{ vars.X_APPS_BOT_ID }}
+    secrets: inherit
