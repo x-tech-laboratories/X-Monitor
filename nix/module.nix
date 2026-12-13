@@ -81,14 +81,6 @@ let
 in
 {
   options.services.x-monitor = {
-    enable = mkEnableOption "X-Monitor system monitor";
-
-    package = mkOption {
-      type = types.package;
-      default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      defaultText = literalExpression "x-monitor (from flake)";
-      description = "The X-Monitor package to use.";
-    };
 
     configFile = mkOption {
       type = types.nullOr types.path;
@@ -100,61 +92,10 @@ in
       '';
     };
 
-    settings = mkOption {
-      type = (pkgs.formats.json { }).type;
-      default = { };
-      example = literalExpression ''
-        {
-          plugins = [
-            {
-              name = "My Server";
-              type = "uptime";
-              target_host = "server.example.com";
-            }
-          ];
-        }
-      '';
-      description = ''
-        X-Monitor configuration as a Nix attribute set, written as JSON with the database and backups in
-        <option>dataDir</option>. An older config's `database`, `auth` and `theme` blocks are moved into the current
-        form.
-      '';
-    };
-
-    host = mkOption {
-      type = types.str;
-      default = "0.0.0.0";
-      description = "Address the dashboard, API and the agents' socket listen on.";
-    };
-
-    port = mkOption {
-      type = types.port;
-      default = 8080;
-      description = "Port for the web dashboard.";
-    };
-
-    dataDir = mkOption {
-      type = types.str;
-      default = "/var/lib/x-monitor";
-      description = "Directory for persistent data: the SQLite database, its backups and the page's plugins.";
-    };
-
-    user = mkOption {
-      type = types.str;
-      default = "x-monitor";
-      description = "User account under which X-Monitor runs.";
-    };
-
     group = mkOption {
       type = types.str;
       default = "x-monitor";
       description = "Group under which X-Monitor runs.";
-    };
-
-    openFirewall = mkOption {
-      type = types.bool;
-      default = false;
-      description = "Open the dashboard port in the firewall.";
     };
 
     authUsername = mkOption {
@@ -217,39 +158,36 @@ in
       }
     ];
 
-    # X-Monitor runs as one Node process: the engine's polling and the Fastify server for the dashboard and API share it.
-    systemd.services.x-monitor = {
-      description = "X-Monitor (network/system monitor + dashboard)";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ];
+    services.x-monitor = {
+      user = lib.mkDefault "x-monitor";
+      host = lib.mkDefault "0.0.0.0";
+      # The accounts file is written as the server starts, from accountsFile and authUsername's password.
+      adminsFile = lib.mkDefault null;
+      # X-Monitor keeps its own sandbox below, which lets ping open its ICMP socket.
+      sandbox = false;
+    };
 
+    # X-App's module runs the server; X-Monitor adds ping, the accounts file it writes, its own config and its sandbox.
+    systemd.services.x-monitor = {
       # ping, for the ICMP connector, must be on PATH; SSH is spoken natively, so no ssh client is needed.
       path = [ pkgs.iputils ];
-
       environment = {
-        X_MONITOR_CONFIG = toString configFile;
+        # X-Monitor's config, with an older config's blocks moved, in place of the one X-App's module writes.
+        X_MONITOR_CONFIG = lib.mkForce (toString configFile);
         X_MONITOR_PASSWORD_HASH_FILE = admins_file;
-        X_MONITOR_HOST = cfg.host;
-        X_MONITOR_PORT = toString cfg.port;
         # The known_hosts file the SSH connector's trust-on-first-use keeps lives here, since ProtectHome hides ~/.ssh.
         XMONITOR_SSH_CONTROL_DIR = "/tmp/x-monitor-ssh";
       };
-
       serviceConfig = {
         ExecStartPre = write_admins;
-        ExecStart = lib.getExe cfg.package;
-        User = cfg.user;
-        Group = cfg.group;
+        Group = lib.mkForce cfg.group;
         WorkingDirectory = cfg.dataDir;
-        StateDirectory = "x-monitor";
-        StateDirectoryMode = "0750";
+        StateDirectoryMode = lib.mkForce "0750";
+        # Its data folder is group-readable, so new files keep systemd's usual umask rather than X-App's 0077.
+        UMask = lib.mkForce "0022";
         RuntimeDirectory = "x-monitor";
         RuntimeDirectoryMode = "0700";
         EnvironmentFile = lib.mkIf (cfg.environmentFile != null) cfg.environmentFile;
-        # A restore made in Settings exits with 75 and starts again on the restored database.
-        Restart = "on-failure";
-        RestartSec = "5s";
-
         PrivateTmp = true;
         NoNewPrivileges = true;
         ProtectSystem = "strict";
@@ -275,6 +213,5 @@ in
 
     users.groups.x-monitor = lib.mkIf (cfg.group == "x-monitor") { };
 
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
   };
 }
