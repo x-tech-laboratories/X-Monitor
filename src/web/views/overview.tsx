@@ -17,7 +17,7 @@ import { color_for, TRACK_COLOR } from "../../shared/charts.ts";
 import { calls, live, type BackupDay, type BackupsSection, type FleetView, type MonitorRow, type OverviewView } from "../api.ts";
 import { status_color, StatusBadge, StatusDot, tone_of } from "../ui.tsx";
 import { OverviewShown, STATUS_ORDER, type ChartFilter } from "./overview_dashboard.tsx";
-import { LevelBadge } from "./body.tsx";
+import { LevelBadge } from "@x-tech-laboratories/x-app/web/react/events_list";
 
 export { STATUS_ORDER, type ChartFilter };
 
