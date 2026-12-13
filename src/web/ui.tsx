@@ -13,11 +13,12 @@ import { state_mark } from "../shared/page_view.ts";
 
 const is_monitor_status = (state: string): state is MonitorStatus => Object.hasOwn(monitor_status_words, state);
 
-// A status's tone, the same as its word in X-App's shared vocabulary, so a tile, a dot and a badge agree.
+// A status's tone, the same as its word in X-App's shared vocabulary, so a tile, a dot and a badge agree; a word drawn
+// as a fact, with no tone, colours a tile or a dot as a grey state.
 export function tone_of(state: string | null | undefined): Tone {
   if (!state) return "none";
   if (state === "offline") return state_words.offline[1];
-  return is_monitor_status(state) ? state_words[monitor_status_words[state]][1] : "none";
+  return (is_monitor_status(state) ? state_words[monitor_status_words[state]][1] : undefined) ?? "none";
 }
 
 // A status's colour as a Halon token.
