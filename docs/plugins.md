@@ -52,6 +52,7 @@ config examples. For what X-Monitor is and how to run it, see the
   [`host_control`](#host_control) ·
   [`cloud`](#cloud) ·
   [`x_backups`](#x_backups) ·
+  [`x_nix`](#x_nix) ·
   [`x_monitor_self`](#x_monitor_self) ·
   [`group`](#group)
 - [Plugin Layout](#plugin-layout) — arranging a plugin's widgets on its page
@@ -110,6 +111,7 @@ config examples. For what X-Monitor is and how to run it, see the
 | [`cloud`](#cloud)                       | Cloud instance metadata (AWS/GCP/Azure) | SSH (metadata endpoint)                         | `on_cloud`                                      | — |
 | [`x_monitor_self`](#x_monitor_self)             | X-Monitor itself: memory, CPU, late and slow monitors | Local (`/proc/self`, engine state)     | `memory_mb`, `monitors_late`, `monitors_slow`, `slowest_cycle_seconds` | — |
 | [`x_backups`](#x_backups)                     | X-Backups: each repository's health, backup age and last 30 days | HTTP from the X-Monitor host (`/api/health`) | `repositories`, `repositories_critical`, `stalest_backup_hours` | — |
+| [`x_nix`](#x_nix)                             | X-Nix: each deployment's drift and each cache's coverage | HTTP from the X-Monitor host (`/api/drift`, `/api/coverage`) | `deployments_drifted`, `targets_not_pushed` | — |
 | [`group`](#group)                       | Container for nested monitors         | — (aggregates children)                          | —                                               | — |
 
 All plugin types share these common fields:
@@ -118,7 +120,7 @@ All plugin types share these common fields:
 |----------|----------------------------------------------------------------------|
 | `name`   | Display name shown in the sidebar and dashboard                      |
 | `id`     | Unique identifier used internally (defaults to `name` if omitted)    |
-| `type`   | Plugin type — one of `uptime`, `push`, `http`, `dns_record`, `ddns_updater`, `systemd_service`, `service_list`, `nixos_upgrade`, `nix_gc`, `attic_push`, `vuln_scan`, `cpu`, `memory`, `load`, `temperature`, `interrupts`, `gpu`, `oom`, `throughput`, `connections`, `wifi`, `power`, `reboot_required`, `package_updates`, `interfaces`, `sessions`, `smart`, `zfs`, `btrfs`, `md`, `disk_io`, `disk_space`, `ports`, `processes`, `containers`, `command`, `filesystems`, `folders`, `vms`, `host_control`, `cloud`, `x_backups`, `x_monitor_self`, `group` |
+| `type`   | Plugin type — one of `uptime`, `push`, `http`, `dns_record`, `ddns_updater`, `systemd_service`, `service_list`, `nixos_upgrade`, `nix_gc`, `attic_push`, `vuln_scan`, `cpu`, `memory`, `load`, `temperature`, `interrupts`, `gpu`, `oom`, `throughput`, `connections`, `wifi`, `power`, `reboot_required`, `package_updates`, `interfaces`, `sessions`, `smart`, `zfs`, `btrfs`, `md`, `disk_io`, `disk_space`, `ports`, `processes`, `containers`, `command`, `filesystems`, `folders`, `vms`, `host_control`, `cloud`, `x_backups`, `x_nix`, `x_monitor_self`, `group` |
 | `interval` | Polling frequency in seconds (default: 60)                         |
 | `schedule` | Actions to run on a cron schedule — see [Scheduled actions](#scheduled-actions) (default: none) |
 | `actions` | Your own command buttons on the monitor's page — see [Custom actions](#custom-actions) (default: none) |
@@ -1739,6 +1741,32 @@ The page lists every repository target, the stalest against its max age first, w
 
 ---
 
+### `x_nix`
+Watches an [X-Nix](https://github.com/x-tech-laboratories/X-Nix) server through its `/api/drift` and `/api/coverage`, which answer from X-Nix's last cycle, so X-Monitor never evaluates a flake itself. A deployment whose host runs another system than its flake's is `drifted_status`, a cache target not built from the latest revision or not fully pushed is `pending_status`, and a flake that did not evaluate is failed. Hosts X-Nix is still evaluating, or cannot reach, show in the table without setting the status. An unreachable server, a refused token or a reply X-Monitor cannot read is unavailable.
+
+The page lists every deployment, those needing attention first, with its drift, how long it has drifted, whether it needs a reboot, the flake revision and the running and target systems; and every cache target with its coverage and how many of its paths the cache lacks.
+
+| Option           | Description                                                                                  |
+|------------------|----------------------------------------------------------------------------------------------|
+| `url`            | The X-Nix server, reachable from X-Monitor *(required)*                                      |
+| `token_file`     | A file holding a read-only X-Nix token (`xn_…`), read on every poll                           |
+| `api_timeout`    | Request timeout in seconds (default: `10`)                                                   |
+| `drifted_status` | Status for a drifted deployment (default: `warning`)                                         |
+| `pending_status` | Status for a target not built or not fully pushed (default: `warning`)                       |
+
+**Metrics**: `deployments`, `deployments_in_sync`, `deployments_drifted`, `deployments_eval_failed`, `targets`, `targets_pushed`, `targets_not_pushed`, `targets_eval_failed`
+
+```yaml
+- name: "Nix"
+  id: "nix"
+  type: "x_nix"
+  interval: 300
+  url: "https://nix.example.com"
+  token_file: "/run/secrets/x-nix-token"
+```
+
+---
+
 ### `x_monitor_self`
 X-Monitor watching itself: its own memory, CPU and uptime, whether every other monitor is collecting on schedule, and how long each one's collection takes.
 
@@ -1939,6 +1967,7 @@ The same keys can instead be given as a **mapping of widget name → properties*
 | `syncthing`        | `host_card`, `folders_card`, `devices_card`, `errors_card`, `need_card`, `stalled_card`, `folder_tiles` (state per folder), `chart`, `events` |
 | `traccar`          | `host_card`, `stale_card`, `devices_card`, `device_bars` (hours since each device last reported, to twice `stale_threshold`), `chart`, `events` |
 | `x_backups`        | `host_card`, `repositories_card`, `critical_card`, `warning_card`, `stalest_card`, `repositories`, `chart`, `events` |
+| `x_nix`            | `host_card`, `in_sync_card`, `drifted_card`, `pushed_card`, `not_pushed_card`, `deployments`, `targets`, `chart`, `events` |
 
 Any other plugin's names are the keys of its `UI_SPEC` `cards`, `charts` and `tables`, plus `events`, `logs`, `jobs` and `host_card` where it has them.
 
