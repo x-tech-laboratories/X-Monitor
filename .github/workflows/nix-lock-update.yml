@@ -1,0 +1,20 @@
+# Updates the flake lock daily and merges it once CI passes, through X-App's shared workflow.
+name: nix-lock-update
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: nix-lock-update
+  cancel-in-progress: false
+
+jobs:
+  nix-lock-update:
+    uses: x-tech-laboratories/X-App/.github/workflows/nix-lock-update.yml@main
