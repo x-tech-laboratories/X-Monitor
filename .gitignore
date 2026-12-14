@@ -17,3 +17,11 @@ dev-data/
 **/x-monitor.db-*
 password.hash
 /state/
+
+# Other Claude Code local state (logs, dev instance)
+.claude/*.log
+.claude/dev-instance
+
+# Python caches
+__pycache__/
+.pytest_cache/
