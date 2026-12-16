@@ -31,7 +31,7 @@ export const app = define_app({
   data_name: "monitoring history",
   database_file: "x-monitor.db",
   backup_prefix: "x-monitor",
-  ports: { server: 8080, peer: 8081 },
+  ports: { server: 8080, peer: 28081 },
   server_example: "https://monitor.example.org",
   features: [],
   roles: ROLES,
