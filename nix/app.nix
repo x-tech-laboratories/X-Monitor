@@ -14,6 +14,6 @@
     "src/monitors"
     "src/agent"
   ];
-  # No desktop or Android app yet; see TODO.md.
+  # No desktop or Android app yet; see issue #147.
   desktop = false;
 }
