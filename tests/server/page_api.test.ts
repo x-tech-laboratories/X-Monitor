@@ -52,7 +52,7 @@ describe("the sidebar", () => {
     const host = fake_monitor("host", { name: "Host", children: [nas], restates_children: true });
     const storage = fake_monitor("storage", { name: "Storage", children: [nas], restates_children: true, links: new Map([["nas", "On host"]]) });
     server = await serve(fake_engine([host, storage], db));
-    const body = (await call(server, "get_sidebar", [], server.viewer)).json();
+    const body = (await call(server, "get_sidebar", [])).json();
     expect(body.nodes).toEqual([
       { id: "host", monitor: "host", label: "Host", state: "unavailable", children: [{ id: "host/nas", monitor: "nas", label: "nas", state: "failed" }] },
       { id: "storage", monitor: "storage", label: "Storage", state: "unavailable", children: [{ id: "storage/nas", monitor: "nas", label: "On host", state: "failed" }] },
@@ -60,12 +60,12 @@ describe("the sidebar", () => {
     expect(body.settings).toEqual({ drawer_width: 300, expanded: ["host"], accordion: false });
   });
 
-  it("keeps only the page's own settings, which a viewer may change", async () => {
+  it("keeps only the page's own settings", async () => {
     const engine = fake_engine([]);
     server = await serve(engine);
-    expect((await call(server, "set_ui_setting", ["tree_accordion", "1"], server.viewer)).statusCode).toBeLessThan(300);
+    expect((await call(server, "set_ui_setting", ["tree_accordion", "1"])).statusCode).toBeLessThan(300);
     expect(engine.db.get_setting("tree_accordion")).toBe("1");
-    expect((await call(server, "set_ui_setting", ["group_expanded_web", "{}"], server.viewer)).statusCode).toBeLessThan(300);
+    expect((await call(server, "set_ui_setting", ["group_expanded_web", "{}"])).statusCode).toBeLessThan(300);
     expect((await call(server, "set_ui_setting", ["notifications.muted:web", "1"])).statusCode).toBe(400);
   });
 });
@@ -145,7 +145,7 @@ describe("a monitor's page", () => {
     expect((await call(server, "set_muted", { monitor_id: "web", muted: true })).json()).toEqual({ muted: true, muted_by: "web", message: "web muted" });
     expect((await call(server, "get_monitor_page", ["web"])).json().mute.sending).toBe(false);
     expect((await call(server, "get_notifications")).json()).toEqual({ channels: [{ id: "desk", type: "desktop" }], windows: [], muted: [{ id: "web", name: "web" }] });
-    expect((await call(server, "set_muted", { monitor_id: "web", muted: false }, server.viewer)).statusCode).toBe(403);
+    expect((await call(server, "set_muted", { monitor_id: "web", muted: false }, server.reader)).statusCode).toBe(403);
     notifications.stop();
   });
 
@@ -183,8 +183,8 @@ describe("the logs search", () => {
     const engine = fake_engine([fake_monitor("a", { config: { type: "journal" }, max_entries: 200 }), fake_monitor("b", { config: { type: "journal" } })]);
     engine.dispatch_answer = (plugin_id) => (plugin_id === "a" ? [true, { entries: JSON.stringify([{ epoch: 1, message: "hi" }]) }] : [false, { content: "journalctl failed" }]);
     server = await serve(engine);
-    expect((await call(server, "list_journal_monitors", [], server.viewer)).json()).toEqual({ monitors: [{ id: "a", target: "host.lan" }, { id: "b", target: "host.lan" }], default_limit: 500 });
-    const found = (await call(server, "search_logs", { monitor_ids: ["a", "b"], since: "6h", priority: 4 }, server.viewer)).json();
+    expect((await call(server, "list_journal_monitors", [])).json()).toEqual({ monitors: [{ id: "a", target: "host.lan" }, { id: "b", target: "host.lan" }], default_limit: 500 });
+    const found = (await call(server, "search_logs", { monitor_ids: ["a", "b"], since: "6h", priority: 4 })).json();
     expect(found.summary).toBe("1 entry from 1 host. Not searched: host.lan (journalctl failed)");
     expect(found.rows.map((row: { message: string }) => row.message)).toEqual(["hi"]);
     expect((await call(server, "search_logs", { monitor_ids: ["a"], since: "1y" })).statusCode).toBe(400);
@@ -250,9 +250,9 @@ describe("the engine's changes", () => {
 });
 
 describe("the state database's backups", () => {
-  it("are an admin's alone", async () => {
+  it("need signing in", async () => {
     server = await serve(fake_engine([]));
-    expect((await server.app.inject({ method: "POST", url: "/api/backups/list_backups", payload: [], headers: server.admin })).statusCode).toBe(200);
-    expect((await server.app.inject({ method: "POST", url: "/api/backups/list_backups", payload: [], headers: server.viewer })).statusCode).toBe(403);
+    expect((await server.app.inject({ method: "POST", url: "/api/backups/list_backups", payload: [], headers: server.owner })).statusCode).toBe(200);
+    expect((await server.app.inject({ method: "POST", url: "/api/backups/list_backups", payload: [] })).statusCode).toBe(401);
   });
 });

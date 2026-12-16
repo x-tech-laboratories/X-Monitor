@@ -1,7 +1,7 @@
 // Named API tokens declared in the config's tokens list, one bearer credential per client, each with a scope:
 //
-// - read: reads the API and /metrics, as the viewer role.
-// - control: everything read allows plus the calls that act on a monitor, as the operator role.
+// - read: reads the API and /metrics, and changes nothing.
+// - control: everything read allows plus the calls that act on a monitor.
 // - push: the push routes, for every push monitor or only those listed under `monitors`; it signs nothing else in.
 //
 // The base app reads them through X-App's declared tokens, with the scopes src/app.ts gives; only a SHA-256 digest of

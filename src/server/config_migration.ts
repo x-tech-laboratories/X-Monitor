@@ -61,7 +61,7 @@ export function migrate_config(old: Record<string, unknown>, config_path: string
   if (auth_settings.session_hours !== undefined) config.session_seconds = Number(auth_settings.session_hours) * 3600;
   if (auth_settings.remember_days !== undefined) config.remembered_seconds = Number(auth_settings.remember_days) * 86400;
   if (auth_settings.username !== undefined || auth_settings.password !== undefined || auth_settings.password_file !== undefined) {
-    notes.push("auth.username and its password are no longer read: add that admin to X_MONITOR_PASSWORD_HASH_FILE with `x-monitor-hash-password <name> <file>`");
+    notes.push("auth.username and its password are no longer read: set the owner's password in X_MONITOR_PASSWORD_HASH_FILE with `x-monitor-hash-password <file>`");
   }
   if (auth_settings.session_secret !== undefined || auth_settings.session_secret_file !== undefined) notes.push("auth.session_secret is no longer used and was left out");
 

@@ -88,15 +88,15 @@ describe("control routes", () => {
     expect(response.json()).toEqual({ success: false, error: "ssh went away" });
   });
 
-  it("audits a program by its token and the page by nobody, and refuses a viewer", async () => {
+  it("audits a program by its token and the page by nobody, and refuses a read token", async () => {
     const engine = fake_engine([fake_monitor("web")]);
     server = await serve(engine);
     const headers = await sign_in(server);
     expect((await server.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers })).statusCode).toBe(200);
     expect(audit_messages(engine)).toEqual([]);
-    expect((await server.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers: server.admin })).statusCode).toBe(200);
-    expect(audit_messages(engine)).toEqual(["Poll requested through the API by admin's token"]);
-    expect((await server.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers: server.viewer })).statusCode).toBe(403);
+    expect((await server.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers: server.owner })).statusCode).toBe(200);
+    expect(audit_messages(engine)).toEqual(["Poll requested through the API by the owner's token"]);
+    expect((await server.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers: server.reader })).statusCode).toBe(403);
   });
 
   it("lists a monitor's header actions", async () => {
@@ -117,7 +117,7 @@ describe("summary", () => {
     const db = new DatabaseManager();
     for (const [id, status] of Object.entries(statuses)) db.store.statuses.set(id, { plugin_id: id, state: status, timestamp: new Date() });
     server = await serve(fake_engine(plugins, db));
-    const body = (await server.app.inject({ url: "/api/summary", headers: server.viewer })).json();
+    const body = (await server.app.inject({ url: "/api/summary", headers: server.reader })).json();
     await server.app.close();
     server = null;
     return body;
@@ -149,10 +149,10 @@ describe("events and metrics", () => {
     db.insert_event("ERROR", "boom", "host1");
     db.insert_event("INFO", "unique-token-xyz", "host1");
     server = await serve(fake_engine([], db));
-    const errors = (await call(server, "list_events", { level: "ERROR" }, server.viewer)).json();
+    const errors = (await call(server, "list_events", { level: "ERROR" })).json();
     expect(errors.every((event: { level: string }) => event.level === "ERROR")).toBe(true);
-    expect((await call(server, "list_events", { search: "unique-token" }, server.viewer)).json()).toHaveLength(1);
-    expect((await call(server, "list_events", [null, null, null, 1], server.viewer)).json()).toHaveLength(1);
+    expect((await call(server, "list_events", { search: "unique-token" })).json()).toHaveLength(1);
+    expect((await call(server, "list_events", [null, null, null, 1])).json()).toHaveLength(1);
   });
 
   it("serves the Prometheus page to a read token and refuses it without one", async () => {
@@ -181,7 +181,7 @@ describe("test notifications", () => {
   it("send through the named channel", async () => {
     const sent: string[] = [];
     const app = await with_channel(async (channel_id) => void sent.push(channel_id));
-    const response = await app.app.inject({ method: "POST", url: "/api/notifications/desk/test", headers: app.admin });
+    const response = await app.app.inject({ method: "POST", url: "/api/notifications/desk/test", headers: app.owner });
     expect([response.statusCode, response.json(), sent]).toEqual([200, { sent: true }, ["desk"]]);
   });
 
@@ -189,10 +189,10 @@ describe("test notifications", () => {
     const app = await with_channel(async () => {
       throw new Error("agent is not connected");
     });
-    const response = await app.app.inject({ method: "POST", url: "/api/notifications/desk/test", headers: app.admin });
+    const response = await app.app.inject({ method: "POST", url: "/api/notifications/desk/test", headers: app.owner });
     expect(response.statusCode).toBe(502);
     expect(response.json()).toEqual({ sent: false, error: "agent is not connected" });
-    expect((await app.app.inject({ method: "POST", url: "/api/notifications/nope/test", headers: app.admin })).statusCode).toBe(404);
+    expect((await app.app.inject({ method: "POST", url: "/api/notifications/nope/test", headers: app.owner })).statusCode).toBe(404);
   });
 });
 
@@ -201,7 +201,7 @@ describe("log levels", () => {
 
   it("reads, sets, resets and refuses levels", async () => {
     server = await serve(fake_engine());
-    const headers = server.admin;
+    const headers = server.owner;
     const read = (await server.app.inject({ url: "/api/log-levels", headers })).json();
     expect(read.levels.root).toBe("INFO");
     expect(read.loggers).toContain(ssh);
@@ -221,9 +221,9 @@ describe("config reload", () => {
   it("answers 200 when it applied and 422 when it did not", async () => {
     const engine = fake_engine();
     server = await serve(engine);
-    expect((await server.app.inject({ method: "POST", url: "/api/config/reload", headers: server.admin })).statusCode).toBe(200);
+    expect((await server.app.inject({ method: "POST", url: "/api/config/reload", headers: server.owner })).statusCode).toBe(200);
     engine.reload_answer = { ok: false, summary: () => "refused", as_dict: () => ({ ok: false, summary: "refused" }) };
-    const refused = await server.app.inject({ method: "POST", url: "/api/config/reload", headers: server.admin });
+    const refused = await server.app.inject({ method: "POST", url: "/api/config/reload", headers: server.owner });
     expect([refused.statusCode, refused.json()]).toEqual([422, { ok: false, summary: "refused" }]);
   });
 });

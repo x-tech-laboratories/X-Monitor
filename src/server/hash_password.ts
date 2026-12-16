@@ -1,5 +1,5 @@
-// `npm run hash-password [name]`: asks for a password and writes the `name:hash` line to the accounts file named by
-// X_MONITOR_PASSWORD_HASH_FILE, or prints it when the variable is unset.
+// `npm run hash-password [file]`: asks for the owner's password and writes its line to the accounts file given or named
+// by X_MONITOR_PASSWORD_HASH_FILE, or prints it when neither is given.
 
 import { hash_password_command } from "@x-tech-laboratories/x-app/server/hash_password";
 
