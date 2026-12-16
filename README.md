@@ -98,7 +98,7 @@ npm run lint         # oxlint
   the page; `src/shared` keeps only what the page may import.
 - **A portal app without its portals yet**: X-Monitor's work needs the one server that watches the machines, so it has
   nothing to sync and leaves sync out (`sync: false`). Its desktop and Android apps, portals onto that server, wait on
-  X-App's portal desktop (in its `docs/TODO.md`); until then it ships on the web only.
+  X-App's portal desktop ([#147](https://github.com/x-tech-laboratories/X-Monitor/issues/147)); until then it ships on the web only.
 - **Integer row ids**: the metric, status, event, log and job tables are append-only logs that never sync between
   devices, and they open the database the Python X-Monitor wrote in place, so they keep its integer ids rather than
   ids every device can make.
@@ -108,7 +108,7 @@ npm run lint         # oxlint
   where the host chooses, and hashes an admin's plain password file at start, which X-App's dynamic-user module does
   not offer; it builds its package and shell with X-App's Nix lib.
 - **Unchecked index access**: the TypeScript port's plugins index arrays freely, so the configs leave
-  `noUncheckedIndexedAccess` off until they are reworked file by file (TODO.md).
+  `noUncheckedIndexedAccess` off until they are reworked file by file ([#148](https://github.com/x-tech-laboratories/X-Monitor/issues/148)).
 - **Folder plugins run with X-Monitor's full rights**: a monitor type loaded from `plugin_paths`, or a page plugin from
   `plugins_folder`, is not sandboxed, so install only plugins you trust.
 

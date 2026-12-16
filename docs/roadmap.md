@@ -1,47 +1,43 @@
 # Roadmap
 
-- [x] Core engine with YAML config loader
-- [x] Core database utility (SQLite)
-- [x] Core SSH utility for remote access
-- [x] Hierarchical plugin/group support
-- [x] Ping/ICMP uptime module
-- [x] Web dashboard (React, X-App widgets and the Halon theme)
-- [x] Disk space monitor (any path/mountpoint via `df`, threshold alerting)
-- [x] ZFS pool health monitor (DEGRADED/FAULTED detection)
-- [x] SMART disk health monitor
-- [x] System stats monitors (CPU, memory, load average, temperature, interrupts, GPU and OOM kills, one monitor per signal)
-- [x] Network usage monitor (RX/TX throughput via `/proc/net/dev`, auto-detect or explicit interface)
-- [x] Container monitor (Docker/Podman, with per-container restart)
-- [x] Software RAID (mdadm) health monitor
-- [x] Generic command monitor (arbitrary check, exit-code or regex-extracted value)
-- [x] Filesystem auto-discovery monitor (all mounts via `df`)
-- [x] Folder size monitor (arbitrary directories via `du`)
-- [x] VM monitor (libvirt/KVM via `virsh`, with start/shutdown)
-- [x] Cloud instance metadata monitor (AWS/GCP/Azure)
-- [x] Reboot-required monitor (Debian flag, `needs-restarting`, NixOS boot links, missing kernel modules)
-- [x] Pending package updates monitor (apt, dnf and pacman, with security updates counted separately)
-- [x] Network interface inventory monitor (state, carrier, addresses; expected links and DHCP lease changes)
-- [x] Logged-in sessions monitor (loginctl/who with user and source allowlists, recent logins from `last`)
-- [x] Journal monitor and fleet-wide log search (error counts per poll; live `journalctl` search by time, priority, unit and text, grouped by host, unit or priority)
-- [x] Push monitor (dead man's switch — external heartbeat via REST API, per-monitor token)
-- [x] DNS record monitor (A/AAAA/CNAME/MX/TXT/NS/SOA, custom resolver, expected-value pinning)
-- [x] Dynamic DNS updater (public IP lookup + FreeDNS-style update URL, drift-triggered with rate limiting, Force Update action)
-- [x] Unified, filterable events feed
-- [x] X-Nix monitor (deployment drift and cache coverage from X-Nix's API, without evaluating a flake)
-- [x] REST API for monitors, metrics, and events, with every call also served by name, over MCP and as OpenAPI
-- [x] Prometheus `/metrics` export endpoint (pull)
-- [x] InfluxDB export (push, 1.x and 2.x)
-- [x] Notification engine with per-monitor rules, and desktop notifications through the agent
-- [x] Webhook and ntfy notification channels
-- [x] Email (SMTP) and Apprise notification channels
-- [x] PagerDuty and Opsgenie notification channels, flapping detection, grouping and maintenance windows
-- [x] Sign-in for the dashboard and REST API (accounts with roles, second factor, single sign-on, API tokens)
-- [ ] HTTPS for the dashboard and REST API
-- [ ] Boot-uptime monitor (`uptime -p` — how long the host has been up, distinct from ping reachability)
-- [ ] Public IP / geolocation monitor
-- [ ] CSV / JSON file export (flat-file dump alongside the Prometheus/InfluxDB exporters)
-- [ ] Additional export backends — MQTT with Home Assistant discovery is done; Graphite, Elasticsearch, … remain
-- [x] Per-core CPU breakdown in the CPU monitor
-- [x] AMD and Intel GPUs in the GPU monitor, auto-detected alongside NVIDIA
-- [x] Agents that keep running their host's monitors while cut off from the server
-- [x] TypeScript on the X-Tech stack (Node, Fastify, React, X-App)
+Long-term direction only. Each piece of work is a [GitHub issue](https://github.com/x-tech-laboratories/X-Monitor/issues).
+
+## Quieter, more trustworthy status
+
+A status shows only once it is confirmed over several cycles (#160), scheduled runs recover on their own (#150, #151),
+and something outside X-Monitor notices when it goes silent (#153).
+
+## Security
+
+HTTPS for the dashboard and API (#161), and an agent that runs only what its host allows (#152).
+
+## Wider coverage
+
+More monitors and better readings from the ones there are: boot uptime (#162), public IP (#163), FreshRSS feed errors
+(#154), Syncthing conflicts (#155), uptime over a fixed span (#156) and shared sampling (#157). Raspberry Pi hardware
+is undecided (#158).
+
+## Exports
+
+Flat files (#164) and more backends beside Prometheus, InfluxDB and MQTT (#165).
+
+## Platforms and X-App
+
+Desktop and Android portals (#147), X-App's NixOS module (#149), stricter types (#148), and the NixOS management
+monitors leaving for X-Nix (#159).
+
+## Later: a collector and a web process
+
+Collection and the dashboard share one process and one event loop. Split them when rendering visibly delays
+collection under real load, when more than one collector (and so more than one SQLite writer) is wanted, or when the UI
+should survive a collector restart. The shape: a collector owning the scheduler, connectors and all writes; a web
+process serving a read-only UI and the API; the database plus a notify channel between them, feeding the web side the
+state store that is in-process memory today. The design today is in [develop.md](develop.md), **Single process, one
+event loop**.
+
+## Not planned
+
+Desktop and session features with no server-monitoring meaning, from LNXlink (`active_window`, `audio_select`,
+`bluetooth`, `brightness`, `clipboard`, `media`, `notify`, `screenshot`, `send_keys`, `webcam` and the like) and
+Valent's phone-to-desktop sync (`clipboard`, `contacts`, `mousepad`, `mpris`, `sftp`, `share`, `sms`, `telephony` and
+the like), and agent-lifecycle modules that do not apply to an agentless design (`update`, `statistics`, `lwt`).
