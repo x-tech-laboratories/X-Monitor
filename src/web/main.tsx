@@ -61,11 +61,4 @@ export function use_monitor_chrome(parts: readonly string[]): AppChrome {
 
 // ── Start ────────────────────────────────────────────────────────────────────
 
-// What each role may do, where an admin picks a user's role.
-const role_text = {
-  viewer: "Reads everything; changes nothing but its own view.",
-  operator: "Also polls monitors, runs their actions and reloads the config.",
-  admin: "Also manages users, tokens and the backups.",
-};
-
-void render_app({ app, pages, use_chrome: use_monitor_chrome, general_settings: () => monitor_settings(plugin_host), role_text });
+void render_app({ app, pages, use_chrome: use_monitor_chrome, general_settings: () => monitor_settings(plugin_host) });

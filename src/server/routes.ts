@@ -7,7 +7,6 @@
 import { timingSafeEqual } from "node:crypto";
 
 import type { AppRoutes, HostServices } from "@x-tech-laboratories/x-app/app/services";
-import type { Need } from "@x-tech-laboratories/x-app/server/account_sign_in";
 import { bearer_of, match_declared_token } from "@x-tech-laboratories/x-app/server/declared_tokens";
 import { metrics_content_type } from "@x-tech-laboratories/x-app/server/prometheus";
 import { BAD_JSON } from "@x-tech-laboratories/x-app/server/replies";
@@ -25,15 +24,6 @@ import { register_starting_page } from "./startup.ts";
 import { covers_monitor } from "./tokens.ts";
 
 const log = create_logger_for("x_monitor.core.ui.api");
-
-// ── Needs ────────────────────────────────────────────────────────────────────
-
-// The REST routes that act on a monitor or the server need an operator; reading needs only signing in.
-export function rest_needed(method: string, path: string): Need | null {
-  if (method === "GET" || method === "HEAD") return null;
-  if (/^\/api\/(monitors\/|notifications\/|log-levels$|config\/reload$)/.test(path)) return { role: "operator" };
-  return null;
-}
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -151,7 +141,6 @@ export function monitor_routes(): AppRoutes {
     open_paths: [AGENT_PATH, "/icon.svg", "/favicon.ico"],
     open_prefixes: ["/api/push/"],
     guarded_paths: ["/metrics"],
-    needed: rest_needed,
     register: async (server, services) => {
       register_starting_page(server, () => own_of(services)?.engine().ready ?? false);
       // A token's requests are logged with its name, reads quietly, since a scraper makes one every few seconds.

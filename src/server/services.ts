@@ -27,12 +27,12 @@ const log = create_logger_for("x_monitor.__main__");
 // The calls whose last argument is who asked, which the server fills in from the request.
 const takes_caller = new Set<string>(["poll_monitor", "run_header_action", "run_action", "send_test_notification"]);
 
-// Who made a request, for the audit trail: an account name, `token '<name>'` for one from the config, or null.
+// Who made a request, for the audit trail: `token '<name>'` for one from the config, the owner or their token, or null.
 export function acting_client(viewer: Viewer | null): string | null {
   if (viewer === null) return null;
-  if (viewer.declared) return `token '${viewer.name}'`;
-  if (viewer.via === "token") return `${viewer.name}'s token`;
-  return viewer.name;
+  if (viewer.declared) return `token '${viewer.declared.name}'`;
+  if (viewer.via === "token") return "the owner's token";
+  return "the owner";
 }
 
 // The caller a viewer is: a signed-in browser is the page, whose own actions leave no audit line; the call in hand's

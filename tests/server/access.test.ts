@@ -73,12 +73,12 @@ describe("the gate", () => {
     for (const url of ["/%61pi/monitors", "/api/%6donitors", "/%61pi/mcp"]) expect([400, 401]).toContain((await app.inject({ url })).statusCode);
   });
 
-  it("signs an admin in and refuses a wrong password", async () => {
+  it("signs the owner in and refuses a wrong password", async () => {
     const app = await started();
     const headers = await sign_in(server!);
-    expect((await app.inject({ url: "/api/me", headers })).json()).toMatchObject({ name: "admin", role: "admin" });
-    const wrong = await app.inject({ method: "POST", url: "/api/login", payload: { name: "admin", ["pass" + "word"]: "wrong" } });
-    expect([wrong.statusCode, wrong.json().error]).toEqual([401, "Wrong name or password."]);
+    expect((await app.inject({ url: "/api/me", headers })).json()).toMatchObject({ via: "session", read_only: false });
+    const wrong = await app.inject({ method: "POST", url: "/api/login", payload: { ["pass" + "word"]: "wrong" } });
+    expect([wrong.statusCode, wrong.json().error]).toEqual([401, "Wrong password."]);
   });
 
   it("logs a control token's write with its name", async () => {
@@ -88,12 +88,12 @@ describe("the gate", () => {
     expect(lines).toContain("auth: token 'ops' POST /api/monitors/web/poll");
   });
 
-  it("keeps acting on monitors behind the operator role, and lets a viewer keep its own view", async () => {
+  it("keeps a read token off monitors' actions and lets it read", async () => {
     await started();
-    const viewer = server!.viewer;
-    expect((await server!.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers: viewer })).statusCode).toBe(403);
-    expect((await server!.app.inject({ method: "POST", url: "/api/monitor/get_summary", payload: [], headers: viewer })).statusCode).toBe(200);
-    expect((await server!.app.inject({ method: "POST", url: "/api/monitor/set_ui_setting", payload: ["drawer_width", "300"], headers: viewer })).statusCode).toBeLessThan(300);
+    const reader = server!.reader;
+    expect((await server!.app.inject({ method: "POST", url: "/api/monitors/web/poll", headers: reader })).statusCode).toBe(403);
+    expect((await server!.app.inject({ url: "/api/summary", headers: reader })).statusCode).toBe(200);
+    expect((await server!.app.inject({ method: "POST", url: "/api/monitor/set_ui_setting", payload: ["drawer_width", "300"], headers: reader })).statusCode).toBe(403);
   });
 });
 
@@ -172,11 +172,11 @@ describe("the starting page", () => {
     expect(page.body).toContain("X-Monitor is starting");
     expect(page.body).toContain("http-equiv=\"refresh\"");
     for (const path of ["/api/summary", "/metrics"]) {
-      const machine = await server.app.inject({ url: path, headers: server.admin });
+      const machine = await server.app.inject({ url: path, headers: server.owner });
       expect([machine.statusCode, machine.json()]).toEqual([503, { status: "starting" }]);
     }
     engine.ready = true;
-    expect((await server.app.inject({ url: "/api/summary", headers: server.admin })).statusCode).toBe(200);
+    expect((await server.app.inject({ url: "/api/summary", headers: server.owner })).statusCode).toBe(200);
     expect(STARTING_PAGE).toContain("--surface-root");
   });
 });

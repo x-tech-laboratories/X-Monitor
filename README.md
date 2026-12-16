@@ -26,8 +26,8 @@ You need Node 24 or newer, and SSH access to the hosts you want to watch (or the
 ```bash
 npm ci
 npm run build
-npm run hash-password -- admin admins            # an admin to sign in as, asked for a password
-X_MONITOR_CONFIG=config.example.json X_MONITOR_PASSWORD_HASH_FILE=admins npm start
+npm run hash-password -- password.hash          # the owner's password, asked for
+X_MONITOR_CONFIG=config.example.json X_MONITOR_PASSWORD_HASH_FILE=password.hash npm start
 ```
 
 Then open <http://localhost:8080> and sign in. `config.example.json` is a working config that watches this machine. A
@@ -64,9 +64,10 @@ X-Monitor runs on the [X-App](https://github.com/x-tech-laboratories/X-App) base
 `define_app`, `src/server/main.ts` is `run_server` with X-Monitor's engine as its services, and `src/web/main.tsx` is
 `render_app` with X-Monitor's views as its pages, styled by Halon.
 
-- **Sign in**: everyone signs in. The users in the accounts file named by `X_MONITOR_PASSWORD_HASH_FILE` (written by
-  `npm run hash-password`) are admins, who add viewers and operators under Settings → Users. Single sign-on comes from
-  `X_MONITOR_OIDC_*`.
+- **One owner**: an install belongs to one person, who signs in with the one password in the file named by
+  `X_MONITOR_PASSWORD_HASH_FILE` (written by `npm run hash-password`); there are no other users or roles. Single sign-on
+  comes from `X_MONITOR_OIDC_*`. Programs get tokens: a `read` token changes nothing, a `control` token also acts on
+  monitors, and a `push` token only pushes heartbeats.
 - **API**: every call the page makes is served at `/api/monitor/<name>`, described at `/api/openapi.json` and offered as
   MCP tools at `/api/mcp`, beside the REST routes scripts already use. A script sends a token made on Your account, or
   one declared in the config's `tokens` (`x-monitor token new`).
@@ -97,15 +98,18 @@ npm run lint         # oxlint
   collects without the server, so that code is shared by the server and the agent but uses Node and must stay out of
   the page; `src/shared` keeps only what the page may import.
 - **A portal app without its portals yet**: X-Monitor's work needs the one server that watches the machines, so it has
-  nothing to sync and leaves sync out (`sync: false`). Its desktop and Android apps, portals onto that server, wait on
-  X-App's portal desktop ([#147](https://github.com/x-tech-laboratories/X-Monitor/issues/147)); until then it ships on the web only.
+  nothing to sync and leaves sync out (`sync: false`): its server runs no sync node, Settings has no Sync section, and
+  no devices are linked. X-App still has every app name a sync port from 10000 to 32767, so `ports.peer` is 28081,
+  though nothing listens on it; the NixOS module leaves `syncPort` unset, and `openFirewall` opens only the web port.
+  Its desktop and Android apps, portals onto that server, wait on X-App's portal desktop
+  ([#147](https://github.com/x-tech-laboratories/X-Monitor/issues/147)); until then it ships on the web only.
 - **Integer row ids**: the metric, status, event, log and job tables are append-only logs that never sync between
   devices, and they open the database the Python X-Monitor wrote in place, so they keep its integer ids rather than
   ids every device can make.
 - **No history of edits, items for other apps or import and export**: the database is a log of readings and events
   that are never edited, and its catalogue is the config file, so there are no versions to keep and nothing to import.
 - **Its own NixOS module**: the server runs as a fixed `x-monitor` user with `CAP_NET_RAW` for ping and its data
-  where the host chooses, and hashes an admin's plain password file at start, which X-App's dynamic-user module does
+  where the host chooses, and hashes the owner's plain password file at start, which X-App's dynamic-user module does
   not offer; it builds its package and shell with X-App's Nix lib.
 - **Unchecked index access**: the TypeScript port's plugins index arrays freely, so the configs leave
   `noUncheckedIndexedAccess` off until they are reworked file by file ([#148](https://github.com/x-tech-laboratories/X-Monitor/issues/148)).

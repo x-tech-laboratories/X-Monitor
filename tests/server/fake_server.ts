@@ -125,8 +125,7 @@ export const CONTROL_TOKEN = new_token();
 export const PUSH_ALL = new_token();
 export const PUSH_NIGHTLY = new_token();
 export const MONITOR_TOKEN = randomBytes(12).toString("hex");
-export const ADMIN_PASSWORD = randomBytes(12).toString("hex");
-export const VIEWER_PASSWORD = randomBytes(12).toString("hex");
+export const OWNER_PASSWORD = randomBytes(12).toString("hex");
 
 // The config's tokens list, as the base app reads it.
 export const TOKENS = [
@@ -144,9 +143,9 @@ export function bearer(token: string): Record<string, string> {
 
 export interface FakeServer {
   app: FastifyInstance;
-  // An admin's and a viewer's bearer headers, from signing in as a device.
-  admin: Record<string, string>;
-  viewer: Record<string, string>;
+  // The owner's bearer header, from signing in as a device, and the config's read-only token's.
+  owner: Record<string, string>;
+  reader: Record<string, string>;
   // Every named event the services sent the pages.
   events: { event: string; data: unknown }[];
 }
@@ -160,16 +159,15 @@ const no_backups = ({
   remove_backup: async () => undefined, get_backup_schedule: () => ({ automatic: false, to_keep: 0 }), set_backup_schedule: () => undefined,
 }) as unknown as Parameters<typeof build_server>[1]["backup_methods"];
 
-// X-Monitor's server on the base app over the engine given, with an admin and a viewer, and the config's tokens.
+// X-Monitor's server on the base app over the engine given, with its one owner and the config's tokens.
 export async function serve(engine: FakeEngine, options: ServeOptions = {}): Promise<FakeServer> {
   const database = new DatabaseSync(":memory:");
   app.open_store(database);
   const declared_tokens = read_declared_tokens(TOKENS, { scopes: token_scopes, limit_key: "monitors" });
   const accounts = new AccountStore({
-    database: new DatabaseSync(":memory:"), app_name: app.name, roles: app.roles, declared: new Map([["admin", hash_password(ADMIN_PASSWORD)]]),
-    declared_tokens: declared_tokens.filter((token) => token.role !== null),
+    database: new DatabaseSync(":memory:"), app_name: app.name, owner_password: { hash: hash_password(OWNER_PASSWORD), identity: "admin" },
+    declared_tokens: declared_tokens.filter((token) => token.signs_in),
   });
-  accounts.create_user({ name: "vera", role: "viewer", access: null, password: VIEWER_PASSWORD });
   const events: FakeServer["events"] = [];
   const methods = create_methods({ engine, notifications: options.notifications ?? (() => null) });
   const context = { declared_tokens: () => declared_tokens, emit: (event: string, data: unknown) => void events.push({ event, data }) } as unknown as HostContext;
@@ -178,22 +176,19 @@ export async function serve(engine: FakeEngine, options: ServeOptions = {}): Pro
   const server = await build_server(app as unknown as App, {
     database: () => database, accounts, web_folder: "/nonexistent", changes: new EventStream(), backup_methods: no_backups, services: () => services, routes: monitor_routes(),
   });
-  const token_of = async (name: string, secret: string) => {
-    const response = await server.inject({ method: "POST", url: "/api/login", payload: { name, ["pass" + "word"]: secret, device: "tests" } });
-    return bearer((response.json() as { token: string }).token);
-  };
-  return { app: server, admin: await token_of("admin", ADMIN_PASSWORD), viewer: await token_of("vera", VIEWER_PASSWORD), events };
+  const response = await server.inject({ method: "POST", url: "/api/login", payload: { ["pass" + "word"]: OWNER_PASSWORD, device: "tests" } });
+  return { app: server, owner: bearer((response.json() as { token: string }).token), reader: bearer(READ_TOKEN), events };
 }
 
 // Signs in on the page and hands back the session cookie header.
-export async function sign_in(server: FakeServer, name = "admin", secret = ADMIN_PASSWORD): Promise<Record<string, string>> {
-  const response = await server.app.inject({ method: "POST", url: "/api/login", payload: { name, ["pass" + "word"]: secret } });
+export async function sign_in(server: FakeServer, secret = OWNER_PASSWORD): Promise<Record<string, string>> {
+  const response = await server.app.inject({ method: "POST", url: "/api/login", payload: { ["pass" + "word"]: secret } });
   const cookie = response.cookies.find((each) => each.name === "x_monitor_session");
   if (!cookie) throw new Error(`sign-in failed: ${response.statusCode} ${response.body}`);
   return { cookie: `x_monitor_session=${cookie.value}` };
 }
 
 // One call of the "monitor" host table, as the page and scripts make it.
-export function call(server: FakeServer, method: string, args: unknown[] | Record<string, unknown> = [], headers: Record<string, string> = server.admin) {
+export function call(server: FakeServer, method: string, args: unknown[] | Record<string, unknown> = [], headers: Record<string, string> = server.owner) {
   return server.app.inject({ method: "POST", url: `/api/monitor/${method}`, payload: args as object, headers });
 }

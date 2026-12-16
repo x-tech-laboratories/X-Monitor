@@ -5,6 +5,7 @@ import { Chip, Chips } from "@x-tech-laboratories/x-app/web/react/badges";
 import { Gauge, LineChart, Meters, ShareBar, Strip } from "@x-tech-laboratories/x-app/web/react/charts";
 import { SearchBox } from "@x-tech-laboratories/x-app/web/react/controls";
 import { LevelBadge } from "@x-tech-laboratories/x-app/web/react/events_list";
+import { FoldIcon } from "@x-tech-laboratories/x-app/web/react/icons";
 import { Section, Tile, Tiles } from "@x-tech-laboratories/x-app/web/react/layout";
 import { DataTable, type TableColumn } from "@x-tech-laboratories/x-app/web/react/table";
 import { createContext, useContext, useState, type CSSProperties } from "react";
@@ -207,7 +208,7 @@ export function SpecTable({ widget }: { widget: TableView }) {
         return (
           <span className="tree-cell" style={{ paddingLeft: `${depth * 1.25}rem` }}>
             {row._has_children
-              ? <button type="button" className="icon tree-toggle" aria-expanded={Boolean(row._expanded)} aria-label={row._expanded ? "Collapse" : "Expand"} onClick={() => set_collapsed((before) => { const after = new Set(before); if (after.has(row[widget.row_key])) after.delete(row[widget.row_key]); else after.add(row[widget.row_key]); return after; })}>{row._expanded ? "▾" : "▸"}</button>
+              ? <button type="button" className="icon tree-toggle" aria-expanded={Boolean(row._expanded)} aria-label={row._expanded ? "Collapse" : "Expand"} onClick={() => set_collapsed((before) => { const after = new Set(before); if (after.has(row[widget.row_key])) after.delete(row[widget.row_key]); else after.add(row[widget.row_key]); return after; })}><FoldIcon open={Boolean(row._expanded)} /></button>
               : <span className="tree-leaf" />}
             {shown}
           </span>

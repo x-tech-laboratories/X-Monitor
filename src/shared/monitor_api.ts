@@ -94,16 +94,3 @@ export const api: ApiSpec<PublicMethods> = {
   },
   get_monitor_page: { description: "Shows everything a monitor's page draws: its header, its actions and their states, its notification state, its dialogs and its widgets with their readings.", params: [monitor_id] },
 };
-
-// The roles, least able first: a viewer reads, an operator also acts on monitors, an admin also manages users and
-// the state database's backups.
-export const ROLES = ["viewer", "operator", "admin"] as const;
-
-// The writes anyone signed in may make, since they change only what one viewer sees: a page's open cards, a job log
-// being followed, and the page's own view settings.
-const viewer_writes = new Set<string>(["set_child_open", "watch_job", "renew_job_watch", "end_job_watch", "set_ui_setting"]);
-
-// The role a call needs: none for a read or a viewer's write, an operator's for anything that acts on a monitor.
-export function role_needed(method: string): string | null {
-  return /^(list_|get_|search_|lookup_|export_)/.test(method) || viewer_writes.has(method) ? null : "operator";
-}

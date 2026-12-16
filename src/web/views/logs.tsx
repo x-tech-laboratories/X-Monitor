@@ -3,6 +3,7 @@
 
 import { Badge } from "@x-tech-laboratories/x-app/web/react/badges";
 import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls";
+import { FoldIcon } from "@x-tech-laboratories/x-app/web/react/icons";
 import { PageHeading, Section } from "@x-tech-laboratories/x-app/web/react/layout";
 import { Empty, Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 import { DataTable, type TableColumn } from "@x-tech-laboratories/x-app/web/react/table";
@@ -98,7 +99,7 @@ export function LogSearch({ monitors, show_host, default_limit }: { monitors: { 
       label: "Group",
       sortable: false,
       cell: (row: EntryRow & { _has_children?: boolean; _expanded?: boolean }) => (row._has_children
-        ? <button type="button" className="flat" aria-expanded={Boolean(row._expanded)} onClick={() => set_collapsed(() => { const after = new Set(shut); if (after.has(row.key)) after.delete(row.key); else after.add(row.key); return after; })}>{row._expanded ? "▾" : "▸"} {row.group}</button>
+        ? <button type="button" className="flat" aria-expanded={Boolean(row._expanded)} onClick={() => set_collapsed(() => { const after = new Set(shut); if (after.has(row.key)) after.delete(row.key); else after.add(row.key); return after; })}><FoldIcon open={Boolean(row._expanded)} /> {row.group}</button>
         : null),
     }] : []),
     { label: "Time", cell: (row) => row.time, sort: (row) => row.epoch },

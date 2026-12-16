@@ -59,7 +59,7 @@ it in the current form, and says on stderr what to do by hand:
 | `database.write_batch_seconds` | `write_batch_seconds` |
 | `auth.tokens` | `tokens` |
 | `auth.session_hours`, `auth.remember_days` | `session_seconds`, `remembered_seconds` |
-| `auth.username` and its password | An admin in `X_MONITOR_PASSWORD_HASH_FILE` |
+| `auth.username` and its password | The owner's password in `X_MONITOR_PASSWORD_HASH_FILE` |
 | `theme.scheme`, `theme.primary` and the other colours | `theme.scheme` and `theme.colors` by Halon token |
 
 The NixOS module moves these by itself, so a configuration written for an older X-Monitor still evaluates.
@@ -113,28 +113,25 @@ out.
 
 ## Signing in
 
-Everyone signs in. The admins come from an accounts file of `name:hash` lines, named by `X_MONITOR_PASSWORD_HASH_FILE`,
-which the server needs to start; `npm run hash-password <name> <file>` (`x-monitor-hash-password` when installed) asks
-for a password and writes the line there. Single sign-on is set up with the `X_MONITOR_OIDC_*` variables.
+An install of X-Monitor belongs to one person, its owner, and only the owner signs in; there are no other users or
+roles. The owner's password comes from the accounts file named by `X_MONITOR_PASSWORD_HASH_FILE`, which the server
+needs to start: `npm run hash-password <file>` (`x-monitor-hash-password` when installed) asks for the password and
+writes it there, and `<name> <file>` also gives the name single sign-on or a trusted proxy knows the owner by. A file
+with several lines, from an older X-Monitor, signs in with the first. Single sign-on is set up with the
+`X_MONITOR_OIDC_*` variables. Upgrading an install that had several users keeps one of them, the one the accounts file
+names first, as the owner, and removes the rest with their sessions and tokens.
 
 Signing in opens a session kept in an accounts database beside the state database: with "Keep me signed in" unticked
-it ends with the browser or after `session_seconds`, and ticked it lasts `remembered_seconds`. A user can add a second
-factor (an authenticator app), see their sessions and **Sign out** of them under **Your account**. An admin manages
-users and every user's tokens under **Settings → Users**, each user with a role:
-
-| Role | May |
-|------|-----|
-| `viewer` | Read everything and change nothing but its own view, such as the sidebar's open branches |
-| `operator` | Also poll, run actions, mute monitors, send test notifications and reload the config |
-| `admin` | Also manage users, tokens and the state backups |
+it ends with the browser or after `session_seconds`, and ticked it lasts `remembered_seconds`. The owner can add a
+second factor (an authenticator app), see their sessions and tokens and **Sign out** of them under **Your account**.
 
 Without a session or a token, the API answers `401` instead of showing the sign-in page; HTTP Basic credentials are
 not accepted. `/api/push/...` checks its own per-monitor or push token, and the agent socket checks the agent's key.
 
 ### API tokens
 
-Rather than share a password with every scraper and script, give each client its own token. A signed-in user makes
-one under **Your account**, or a token can be declared in the config. Mint one to declare with:
+Rather than share the password with every scraper and script, give each client its own token. The owner makes one
+under **Your account**, or a token can be declared in the config. Mint one to declare with:
 
 ```bash
 x-monitor token new prometheus --scope read
@@ -156,8 +153,8 @@ A client sends `Authorization: Bearer <token>`. The scopes are:
 
 | Scope | Acts as |
 |-------|---------|
-| `read` | A viewer: reads on `/api/...` and `/metrics`, and the calls that read over MCP |
-| `control` | An operator: also poll now, run a monitor's action, send a test notification |
+| `read` | Reads on `/api/...` and `/metrics`, and the calls that read over MCP; it changes nothing |
+| `control` | Also poll now, run a monitor's action, send a test notification |
 | `push` | `/api/push/{id}` for the monitors in `monitors`, or every push monitor when it is absent; it signs nothing else in, so it gets `401` anywhere else |
 
 A token never opens the dashboard itself, which stays behind the sign-in page. A token with too little for a route gets
@@ -181,7 +178,7 @@ Logging verbosity can change while X-Monitor runs, for the whole process or one 
 ## Running
 
 ```bash
-X_MONITOR_CONFIG=config.json X_MONITOR_PASSWORD_HASH_FILE=admins x-monitor    # or npm start in a checkout
+X_MONITOR_CONFIG=config.json X_MONITOR_PASSWORD_HASH_FILE=password.hash x-monitor    # or npm start in a checkout
 ```
 
 The server listens on port 8080; `--host` and `--port`, or `X_MONITOR_HOST` and `X_MONITOR_PORT`, change that, and
@@ -191,7 +188,7 @@ The server listens on port 8080; `--host` and `--port`, or `X_MONITOR_HOST` and 
 ## State backups
 
 The state database is backed up daily into `backups_folder`, keeping the last 14 by default. **Settings → Backups**
-lists the backups, takes one now, changes the schedule, and restores or deletes one; it is an admin's alone. A restore
+lists the backups, takes one now, changes the schedule, and restores or deletes one. A restore
 backs up the current state first, then X-Monitor restarts on the restored database. The accounts are kept apart from
 the state database, so a restore never changes who can sign in.
 

@@ -50,7 +50,7 @@ monitor.
 
 ```
 src/
-├── app.ts                  # define_app: X-Monitor's name, port, roles, tokens and the monitor host table
+├── app.ts                  # define_app: X-Monitor's name, ports, tokens and the monitor host table
 ├── core/                   # Runs on the server and on an agent that runs monitors
 │   ├── coordination/       # XMonitorEngine, PluginDataView, jobs, schedules, triggers, reload, plugin loader, agent plans
 │   ├── connectors/         # All IO: agent, SSH (ssh2), local, HTTP, DNS, ICMP; request and result types
@@ -81,7 +81,7 @@ SQLite sink, the page views and the declarative UI spec.
 | Connectivity  | X-App agent protocol over WebSocket (agent), ssh2 (SSH), Node's `fetch` and `dns`, the system `ping` |
 | Configuration | The base app's JSON config, with X-Monitor's keys beside its own                  |
 | Storage       | In-memory state store, SQLite through `node:sqlite` and X-App `sql`               |
-| Accounts      | X-App accounts: users, sessions, second factor, tokens, single sign-on           |
+| Accounts      | X-App accounts: one owner, sessions, second factor, tokens, single sign-on       |
 | Tests         | vitest                                                                            |
 
 ## Design principles
