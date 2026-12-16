@@ -67,8 +67,7 @@ let
         }
       );
 
-  # The install's one owner, written as the service starts: the accounts file as it is, or else authUsername's password
-  # hashed, so it never enters the Nix store. The accounts file came first when both were set, so its owner is kept.
+  # The one owner, written at start from the accounts file, else authUsername's hashed password, never in the store.
   admins_file = "/run/x-monitor/admins";
   write_admins = pkgs.writeShellScript "x-monitor-admins" ''
     set -eu

@@ -11,9 +11,7 @@ import { api } from "./shared/monitor_api.ts";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────
 
-// The scopes a token in the config's `tokens` list takes: read, which reads and changes nothing; control, which also acts
-// on monitors; and push, which signs nothing in and only the push routes check, for every push monitor or those it
-// lists under `monitors`.
+// Token scopes: read changes nothing, control also acts on monitors, push only reaches the push routes.
 export const token_scopes = {
   read: { signs_in: true, read_only: true },
   control: { signs_in: true, read_only: false },
