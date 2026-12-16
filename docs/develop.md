@@ -413,9 +413,8 @@ The base app builds the Fastify server; X-Monitor adds its calls and routes. Eve
   the push routes, `/metrics` and the agents' socket, in `src/server/routes.ts` as the app's own routes;
 - the starting page, which answers every request while the engine loads its saved state.
 
-A call named `list_`, `get_` or `search_` only reads and is marked read-only, which is what lets a viewer or a read
-token make it; `role_needed` names the operator's calls, and a viewer may still make the few that change only its own
-view. A refusal is an `ApiError` carrying its status (`statusCode`) and `{error}` body. A host table call runs with its
+A call named `list_`, `get_` or `search_` only reads and is marked read-only; X-App refuses any other call to a
+read-only token. There are no roles: signing in as the owner reaches every call. A refusal is an `ApiError` carrying its status (`statusCode`) and `{error}` body. A host table call runs with its
 request's viewer (X-App's `current_viewer`), which `caller_now` turns into the audit trail's name.
 
 ## Page views
@@ -451,14 +450,14 @@ Folder plugins for the page itself come from the config's `plugins_folder`, whic
 ## Accounts and tokens
 
 Sign-in is the base app's accounts (X-App `server/account_sign_in` and `server/account_store`), kept in `accounts.db`
-beside the state database, with X-Monitor's roles `viewer`, `operator` and `admin` (`roles` in `src/app.ts`). The admins
-are the accounts file's, named by `X_MONITOR_PASSWORD_HASH_FILE`, which the server needs to start. `X_MONITOR_OIDC_*`
+beside the state database, for the install's one owner; X-App has no other users or roles. The owner's password is the
+accounts file's, named by `X_MONITOR_PASSWORD_HASH_FILE`, which the server needs to start. `X_MONITOR_OIDC_*`
 adds single sign-on. An older X-Monitor kept the accounts in the state database; the base app moves them out once.
 
-The config's `tokens` are the base app's declared tokens (`declared_tokens` in `src/app.ts`): `read` signs in as a
-viewer, `control` as an operator, and `push` signs nothing in and reaches only the push routes, which check it
+The config's `tokens` are the base app's declared tokens (`declared_tokens` in `src/app.ts`): `read` signs in read-only,
+`control` signs in able to act on monitors, and `push` signs nothing in and reaches only the push routes, which check it
 themselves (`covers_monitor`). Only a SHA-256 digest of each token is kept, and a presented token is compared in
-constant time. A token never opens a browser session. Tokens can also be made per user on Your account.
+constant time. A token never opens a browser session. The owner can also make tokens on Your account.
 
 **The audit trail.** `acting_client()` names who made a request (the account, `token '<name>'`, or `<user>'s token`).
 The control calls and routes write it into the monitor's events, push heartbeats carry it through `record_push(source)`, and every

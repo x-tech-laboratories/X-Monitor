@@ -51,8 +51,8 @@ app's `monitor` host table:
 | `GET /api/openapi.json` | An OpenAPI 3.1 document of every call |
 | `/api/mcp` | The same calls as MCP tools, for an AI assistant |
 
-A call named `list_`, `get_` or `search_` only reads, so a viewer or a `read` token may make it, as may a viewer for
-the calls that change only its own view; the rest need an operator. `list_monitors` and `get_overview` are the places
+A call named `list_`, `get_` or `search_` only reads; the rest change something, and a read-only token is refused
+them. `list_monitors` and `get_overview` are the places
 to start. Before X-Monitor moved onto X-App, the monitor calls were under `/api/call/`.
 
 ### Changes as they happen
@@ -65,11 +65,11 @@ to. The first change goes out at once, and the rest within half a second are sen
 
 `POST /api/backups/{call}` (`list_backups`, `create_backup`, `restore_backup`, `remove_backup`,
 `get_backup_schedule`, `set_backup_schedule`) lists, takes, restores and deletes backups of the state database and sets
-their daily schedule, as **Settings** does, for an admin; see [state backups](configuration.md#state-backups).
+their daily schedule, as **Settings** does; see [state backups](configuration.md#state-backups).
 
 ### Runtime control
 
-These change X-Monitor itself rather than read its state. They sit behind the same sign-in as every other route, and need an operator.
+These change X-Monitor itself rather than read its state. They sit behind the same sign-in as every other route, and a `read` token is refused them.
 
 | Endpoint | Does |
 |----------|------|
