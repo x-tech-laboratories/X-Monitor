@@ -67,15 +67,19 @@ let
         }
       );
 
-  # The admins the service starts with: the accounts file's, and the one named here with its password hashed at start,
-  # so the password never enters the Nix store.
+  # The install's one owner, written as the service starts: the accounts file as it is, or else authUsername's password
+  # hashed, so it never enters the Nix store. The accounts file came first when both were set, so its owner is kept.
   admins_file = "/run/x-monitor/admins";
   write_admins = pkgs.writeShellScript "x-monitor-admins" ''
     set -eu
     install -m 0600 /dev/null ${admins_file}
-    ${lib.optionalString (cfg.accountsFile != null) "cat ${lib.escapeShellArg (toString cfg.accountsFile)} > ${admins_file}"}
-    ${lib.optionalString (cfg.authUsername != null && cfg.authPasswordFile != null)
-      "${cfg.package}/bin/x-monitor-hash-password ${lib.escapeShellArg cfg.authUsername} ${admins_file} < ${lib.escapeShellArg (toString cfg.authPasswordFile)} > /dev/null"}
+    ${
+      if cfg.accountsFile != null then
+        "cat ${lib.escapeShellArg (toString cfg.accountsFile)} > ${admins_file}"
+      else
+        lib.optionalString (cfg.authUsername != null && cfg.authPasswordFile != null)
+          "${cfg.package}/bin/x-monitor-hash-password ${lib.escapeShellArg cfg.authUsername} ${admins_file} < ${lib.escapeShellArg (toString cfg.authPasswordFile)} > /dev/null"
+    }
   '';
 
 in
@@ -103,9 +107,9 @@ in
       default = null;
       example = "admin";
       description = ''
-        An admin's user name, signing in on the dashboard's sign-in page. Must be set together with
-        <option>authPasswordFile</option>. Further users are added in Settings, and the accounts file
-        (<option>accountsFile</option>) can declare more admins.
+        The name single sign-on or a trusted proxy gives the install's one owner, who signs in on the dashboard with
+        the password in <option>authPasswordFile</option>; the two are set together, and are used only without
+        <option>accountsFile</option>.
       '';
     };
 
@@ -114,7 +118,7 @@ in
       default = null;
       example = "/run/secrets/x_monitor_dashboard_password";
       description = ''
-        Path to a file on this host containing that admin's password, hashed into the service's accounts file each
+        Path to a file on this host containing the owner's password, hashed into the service's accounts file each
         time it starts, so the password never enters the Nix store.
       '';
     };
@@ -124,8 +128,9 @@ in
       default = null;
       example = "/run/secrets/x_monitor_accounts";
       description = ''
-        Path to an accounts file of `name:hash` lines, written by `x-monitor-hash-password`, whose users are admins
-        the dashboard cannot change. Read at runtime, so it never enters the Nix store.
+        Path to an accounts file holding the owner's password hash, written by `x-monitor-hash-password`; an install
+        has one owner, so a file of several lines signs in with the first. Read at runtime, so it never enters the
+        Nix store.
       '';
     };
 
@@ -161,7 +166,7 @@ in
     services.x-monitor = {
       user = lib.mkDefault "x-monitor";
       host = lib.mkDefault "0.0.0.0";
-      # The accounts file is written as the server starts, from accountsFile and authUsername's password.
+      # The accounts file is written as the server starts, from accountsFile or authUsername's password.
       adminsFile = lib.mkDefault null;
       # X-Monitor keeps its own sandbox below, which lets ping open its ICMP socket.
       sandbox = false;
