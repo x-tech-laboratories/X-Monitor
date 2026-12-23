@@ -218,6 +218,7 @@ export class XMonitorEngine implements EngineLike {
   readonly collection_streams = new Set<string>();
   // State keys of the scheduled actions now running, so a slow one is never started twice.
   readonly scheduled_running = new Set<string>();
+  private schedule_loop_started = false;
   // Each trigger's state by its key, read once from the settings store and written back when it changes.
   readonly trigger_states = new Map<string, TriggerState>();
   readonly db_path: string;
@@ -769,6 +770,14 @@ export class XMonitorEngine implements EngineLike {
     }
   }
 
+  // Starts the schedule loop once, when some monitor has a schedule; a reload that adds the first one calls it too.
+  private start_schedule_loop(): void {
+    if (this.schedule_loop_started) return;
+    if (!this.all_monitors().some((plugin) => plugin.scheduled_actions.length > 0)) return;
+    this.schedule_loop_started = true;
+    this.spawn((signal) => this.schedule_loop(signal));
+  }
+
   private async schedule_loop(signal: AbortSignal): Promise<void> {
     while (!signal.aborted) {
       try {
@@ -996,7 +1005,7 @@ export class XMonitorEngine implements EngineLike {
       const hold = holds.get(plugin.id) ?? 0;
       this.monitor_tasks.set(plugin.id, this.spawn((signal) => this.monitor_loop(plugin, hold, signal)));
     }
-    if (monitors.some((plugin) => plugin.scheduled_actions.length > 0)) this.spawn((signal) => this.schedule_loop(signal));
+    this.start_schedule_loop();
     this.spawn((signal) => this.prune_loop(signal));
     this.spawn((signal) => this.action_jobs.run(signal));
     this.spawn((signal) => this.watch_config(signal));
@@ -1113,6 +1122,7 @@ export class XMonitorEngine implements EngineLike {
       }
     }
 
+    this.start_schedule_loop();
     const tree_changed = result.added.length + result.removed.length + result.changed.length > 0 || shape(this.plugins) !== old_shape;
     if (tree_changed || section_changed(old_config, this.config, "notifications")) this.restart_notifications();
     if (section_changed(old_config, this.config, "exporters")) {
