@@ -11,6 +11,10 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    # pull-requests: read lets the merge queue run read the pull request's title to check it.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: x-tech-laboratories/X-App/.github/actions/app-ci@main
 
