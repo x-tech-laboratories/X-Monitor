@@ -21,6 +21,8 @@ jobs:
   # Builds the deployed server and agent, so a dependency bump that breaks either fails here.
   nix:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: x-tech-laboratories/X-App/.github/actions/app-nix@main
         with:
