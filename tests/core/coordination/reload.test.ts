@@ -63,6 +63,16 @@ describe("monitor diff", () => {
     expect(aborted("a")).toBe(false);
   });
 
+  it("starts the schedule loop when a reload adds the first schedule, once", async () => {
+    await start([probe("a")]);
+    const due = vi.spyOn(engine, "start_due_schedules");
+    const loop = vi.spyOn(engine as never as { schedule_loop(): unknown }, "schedule_loop");
+    await reload([probe("a"), probe("sched", { schedule: [{ action: "run_backup", cron: "0 3 * * *" }] })]);
+    expect(await wait_for(() => due.mock.calls.length > 0)).toBe(true);
+    await reload([probe("a"), probe("sched", { schedule: [{ action: "run_backup", cron: "0 4 * * *" }] })]);
+    expect(loop).toHaveBeenCalledTimes(1);
+  });
+
   it("stops a removed monitor", async () => {
     await start([probe("a"), probe("b")]);
     const task = engine.monitor_tasks.get("b")!;
