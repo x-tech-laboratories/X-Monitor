@@ -34,7 +34,7 @@
     "@modelcontextprotocol/server": "^2.6.0",
     "@peculiar/x509": "^3.1.0",
     "@x-tech-laboratories/halon": "^0.50.18",
-    "@x-tech-laboratories/x-app": "^0.225.1",
+    "@x-tech-laboratories/x-app": "^0.225.3",
     "@x-tech-laboratories/x-app-agent": "^0.152.4",
     "fastify": "^5.12.10",
     "lucide-react": "^1.94.0",
