@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@x-tech-laboratories/x-app-agent": "^0.152.5",
-    "ssh2": "^1.17.0",
+    "ssh2": "^2.0.0",
     "yaml": "^2.9.1"
   }
 }
