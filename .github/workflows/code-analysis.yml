@@ -1,0 +1,19 @@
+name: Code analysis
+
+# CodeQL's security and quality queries once a week and by hand, never on a push: alerts go to code scanning and the
+# findings into one issue the run keeps up to date.
+on:
+  schedule:
+    - cron: "23 5 * * 3"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  analysis:
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+      security-events: write
+    uses: x-tech-laboratories/X-App/.github/workflows/code-analysis.yml@main
