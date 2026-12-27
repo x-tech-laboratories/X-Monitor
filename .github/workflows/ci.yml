@@ -1,25 +1,37 @@
 name: CI
 
+# The merge queue checks each change once, on the commit that lands. On a pull request the jobs are skipped, which the
+# ruleset takes as passed, so it can enter the queue; a push to main starts nothing.
 on:
-  push:
-    branches: [main]
   merge_group:
   pull_request:
     branches: [main]
   workflow_dispatch:
 
+# A push to a pull request cancels the run it replaces; a merge queue run is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # pull-requests: read lets the merge queue run read the pull request's title to check it.
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      nix: ${{ steps.ci.outputs.nix }}
     steps:
-      - uses: x-tech-laboratories/X-App/.github/actions/app-ci@main
+      - id: ci
+        uses: x-tech-laboratories/X-App/.github/actions/app-ci@main
 
   # Builds the deployed server and agent, so a dependency bump that breaks either fails here.
   nix:
+    # Skipped, which the ruleset takes as passed, when the change cannot affect the packages.
+    needs: ci
+    if: needs.ci.outputs.nix != 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: read

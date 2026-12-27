@@ -4,8 +4,14 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   review:
+    # Off until the repository or organization variable AI_REVIEW is true, beside the ANTHROPIC_API_KEY secret.
+    if: vars.AI_REVIEW == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

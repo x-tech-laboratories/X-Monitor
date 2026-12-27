@@ -5,6 +5,8 @@ name: nix-cache
 on:
   push:
     branches: [main]
+    # These alone change no package a host installs.
+    paths-ignore: [docs/**, tests/**, .github/**, "**.md"]
   workflow_dispatch:
 
 permissions:

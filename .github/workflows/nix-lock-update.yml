@@ -4,7 +4,7 @@ name: nix-lock-update
 on:
   schedule:
     # 22:55 in Jamaica, which keeps no daylight saving
-    - cron: "55 3 * * *"
+    - cron: "55 3 * * 1"
   workflow_dispatch:
 
 permissions:
