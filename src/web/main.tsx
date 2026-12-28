@@ -1,5 +1,5 @@
 // The page on the base app: X-Monitor's views as its pages, the monitor tree under the sidebar's rows, its own
-// Settings sections, and the engine's changes and the page's plugins followed once signed in.
+// Settings sections, the page's plugins, and the engine's changes followed once signed in.
 
 import "./app.css";
 import { render_app } from "@x-tech-laboratories/x-app/app/web/app_page";
@@ -9,7 +9,7 @@ import { useEffect } from "react";
 
 import { app } from "../app.ts";
 import { calls, follow_monitor_changes, live, type SidebarSettings } from "./api.ts";
-import { plugin_host, start_plugins } from "./plugins.ts";
+import { plugin_host } from "./plugins.ts";
 import { LogsView } from "./views/logs.tsx";
 import { MonitorView } from "./views/monitor.tsx";
 import { OverviewView } from "./views/overview.tsx";
@@ -41,12 +41,8 @@ function save_sidebar_settings(changes_made: Partial<SidebarSettings>): void {
 // The monitor tree and the sidebar's kept width, around every page once signed in.
 export function use_monitor_chrome(parts: readonly string[]): AppChrome {
   const sidebar = use_resource(() => calls.sidebar(), [], live);
-  // The engine's changes and the page's plugins are followed for as long as the page is open.
-  useEffect(() => {
-    const stop = follow_monitor_changes();
-    void start_plugins();
-    return stop;
-  }, []);
+  // The engine's changes are followed for as long as the page is open.
+  useEffect(() => follow_monitor_changes(), []);
   const monitor_id = parts[0] === "monitor" ? (parts[1] ?? null) : null;
   return {
     sidebar: sidebar.data && <MonitorTree nodes={sidebar.data.nodes} settings={sidebar.data.settings} monitor_id={monitor_id} on_settings={save_sidebar_settings} />,
@@ -61,4 +57,4 @@ export function use_monitor_chrome(parts: readonly string[]): AppChrome {
 
 // ── Start ────────────────────────────────────────────────────────────────────
 
-void render_app({ app, pages, use_chrome: use_monitor_chrome, general_settings: () => monitor_settings(plugin_host) });
+void render_app({ app, pages, use_chrome: use_monitor_chrome, general_settings: monitor_settings, plugins: { host: plugin_host } });

@@ -40,7 +40,7 @@ The base app's keys are:
 |-----|-------|
 | `database` | The state database's path |
 | `backups_folder` | Where its backups go |
-| `plugins_folder` | A folder of [page plugins](#page-plugins), each in a subfolder; none unless set |
+| `plugins_folder` | A folder of [page plugins](#page-plugins), each in a subfolder; `plugins/` beside the database unless set |
 | `session_seconds`, `remembered_seconds` | How long a sign-in lasts, and one with "Keep me signed in" |
 | `tokens` | [API tokens](#api-tokens) for scripts and scrapers |
 | `theme` | A [look every browser shows](theme.md): `{ "scheme": "dark", "colors": { "accent": "#7c3aed" } }` |
@@ -195,5 +195,6 @@ the state database, so a restore never changes who can sign in.
 ## Page plugins
 
 Each subfolder of `plugins_folder` holding an X-App plugin with a `web` side adds to the page, and **Settings →
-Plugins** turns each on or off. Folder plugins run with the page's full rights and are not sandboxed, so install only
+Plugins** turns each on or off, for the browser it is set in. **Add plugin…** there takes a plugin's `.zip` or web
+address and unpacks it into that folder, or into `plugins/` beside the database when none is set. Folder plugins run with the page's full rights and are not sandboxed, so install only
 plugins you trust.

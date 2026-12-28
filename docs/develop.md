@@ -439,13 +439,14 @@ leading underscore.
 `src/web/` is a React page built by Vite. `main.tsx` is X-App's `render_app`: the base draws the `Shell`, sign-in,
 Your account and Settings, and X-Monitor gives its pages (`#/overview`, `#/events`, `#/schedules`, `#/logs` and
 `#/monitor/<id>`), the monitor tree, the Notifications and System tools and the sidebar's kept width through
-`use_chrome`, and its own Settings sections (notifications, page plugins, system). `api.ts` names every call the page
+`use_chrome`, and its own Settings sections (notifications, system), and its plugin host (`plugins.ts`). `api.ts` names every call the page
 makes over the `monitor` host table, with the shapes the view builders return. Widgets come from X-App (`DataTable`, `Tree`, `LineChart`,
 `Donut`, `Meters`, `Strip`, dialogs, badges, controls); `src/web/widgets/` holds the three it lacks: the gauge, the share
 bar and the treemap.
 
 Folder plugins for the page itself come from the config's `plugins_folder`, which the base app serves under
-`/api/plugins`, loaded by X-App `load_plugin_modules` and switched on or off in Settings.
+`/api/plugins`. X-App loads them into the page's plugin host, starts them, and draws the Plugins section of Settings
+that adds them, removes them and switches them on or off; the host keeps on or off and their settings in the browser.
 
 ## Accounts and tokens
 

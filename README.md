@@ -73,7 +73,7 @@ X-Monitor runs on the [X-App](https://github.com/x-tech-laboratories/X-App) base
   one declared in the config's `tokens` (`x-monitor token new`).
 - **Backups**: the state database is backed up daily into `backups_folder`, under Settings → Backups.
 - **Notifications**: the server sends them through the channels in the config's `notifications`, by its own rules.
-- **Plugins**: monitor types from `plugin_paths`, and page plugins from `plugins_folder`, listed under Settings → Plugins.
+- **Plugins**: monitor types from `plugin_paths`, and page plugins from `plugins_folder`, listed and added under Settings → Plugins.
 
 ## Development
 
