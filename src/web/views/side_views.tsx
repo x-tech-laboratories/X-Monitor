@@ -5,7 +5,6 @@ import { Badge, type Tone } from "@x-tech-laboratories/x-app/web/react/badges";
 import { SearchBox, Select } from "@x-tech-laboratories/x-app/web/react/controls";
 import { Dialog, open_dialog } from "@x-tech-laboratories/x-app/web/react/dialog";
 import { PageHeading, Section, SettingRow, type SettingsSection } from "@x-tech-laboratories/x-app/web/react/layout";
-import { PluginSettings, type PluginHost } from "@x-tech-laboratories/x-app/web/react/plugins";
 import { Empty, Loaded, use_resource } from "@x-tech-laboratories/x-app/web/react/states";
 import { DataTable } from "@x-tech-laboratories/x-app/web/react/table";
 import { toast } from "@x-tech-laboratories/x-app/web/react/toasts";
@@ -234,15 +233,13 @@ export async function reload_config(): Promise<void> {
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
-// X-Monitor's own sections of the base app's Settings, beside its backups, users and tokens: the notification channels,
-// the page's plugins, and the server's config and logging.
-export function monitor_settings(plugins: PluginHost): SettingsSection[] {
+// X-Monitor's own sections of the base app's Settings: the notification channels, and the server's config and logging.
+export function monitor_settings(): SettingsSection[] {
   return [
     {
       id: "notifications", heading: "Notifications", hint: "The channels the server sends through, its maintenance windows and the muted monitors, all set in the config file.",
       content: <SettingRow label="Channels"><button type="button" onClick={open_notifications}>Show channels…</button></SettingRow>,
     },
-    { id: "plugins", heading: "Plugins", content: <PluginSettings host={plugins} heading={null} /> },
     {
       id: "system", heading: "System", content: <>
         <SettingRow label="Config"><button type="button" onClick={() => void reload_config()}>Reload config</button></SettingRow>
