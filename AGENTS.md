@@ -18,7 +18,7 @@ an optional agent runs on monitored hosts. Read `README.md` first; the design is
 - Secrets reach X-Monitor as file paths or commands read at runtime, never as values in the Nix store.
 - Add a test for every behaviour you change, and a failing test first for every bug fix.
 - Commit messages follow Conventional Commits and end with an `Assisted-by:` trailer naming the tool.
-- Changes reach `main` only through a pull request whose CI passes.
+- Work lands on `main` directly. CI runs once on the push, and a failed run is fixed in the next commit.
 - What the base app does (sign-in, settings, backups, the API's routes, the page's shell) is changed in X-App, never by a copy here.
 
 ## X-Tech standards
