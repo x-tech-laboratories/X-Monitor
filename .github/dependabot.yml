@@ -1,6 +1,8 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    # Version updates are off; packages are updated by hand. Security updates still come.
+    open-pull-requests-limit: 0
     directory: /
     schedule:
       interval: weekly
@@ -25,6 +27,8 @@ updates:
       exclude: ["@x-tech-laboratories/*"]
   # The agent's own package.json, which a host installs: the X-App agent package, ssh2 and yaml.
   - package-ecosystem: npm
+    # Version updates are off; packages are updated by hand. Security updates still come.
+    open-pull-requests-limit: 0
     directory: /src/agent
     schedule:
       interval: weekly
