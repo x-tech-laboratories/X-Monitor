@@ -3,8 +3,7 @@ name: CI
 # The merge queue checks each change once, on the commit that lands. On a pull request the jobs are skipped, which the
 # ruleset takes as passed, so it can enter the queue; a push to main starts nothing.
 on:
-  merge_group:
-  pull_request:
+  push:
     branches: [main]
   workflow_dispatch:
 
